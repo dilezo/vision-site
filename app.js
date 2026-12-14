@@ -9,9 +9,9 @@
       "nav.github": "GitHub ↗",
       "hero.kicker": "OPEN-SOURCE MIT · ZERO AGENT · 100% LOCAL · LINUX / WINDOWS / MACOS",
       "hero.headline":
-        "You manage a server and don't even know if it's post-quantum ready. Your PC might not be secure—and you have no idea how to check.",
+        "You manage a server and don't even know if it's post-quantum ready. Your PC might not be secure, and you have no idea how to check.",
       "hero.sub":
-        "No 4 GB agent. No SaaS account. No open ports. Run one command on Windows, Linux, or macOS and get the exact state of your machine in 10 seconds—with copy-paste fixes, not vague advice.",
+        "No 4 GB agent. No SaaS account. No open ports. Run one command on Windows, Linux, or macOS and get the exact state of your machine in 10 seconds, with copy-paste fixes instead of vague advice.",
       "qs.tab.win": "Windows (PowerShell)",
       "qs.tab.unix": "Linux & macOS",
       "qs.meta": "1 command · installs Python & scanners [y/N] · launches audit",
@@ -36,7 +36,7 @@
       "q.eyebrow": "REALITY CHECK",
       "q.title": "Four questions every admin hates answering.",
       "q.aside":
-        "Click any row to see what Vision checks natively—without sending a single byte outside your machine.",
+        "Click any row to see what Vision checks natively, without sending a single byte outside your machine.",
       "q.1.title":
         "Attackers harvest encrypted traffic today to decrypt it tomorrow. Are your OpenSSH and TLS endpoints CLASSICAL or ML-KEM hybrid?",
       "q.1.body":
@@ -50,9 +50,9 @@
       "q.3.body":
         "A green global switch hides real exposure. On Linux, Vision reads /proc/<pid>/attr/current and ps -eZ to flag nginx, sshd, postgres, or redis running unconfined even when AppArmor/SELinux is on. On Windows, it inspects Defender ASR rules one GUID at a time (Block vs Audit vs missing), Exploit Protection (Get-ProcessMitigation -System), WDAC, auditpol, and SMB/LLMNR/NTLM.",
       "q.4.title":
-        "If a WMI subscription, docker.sock mount, browser extension, or outbound shell appeared yesterday—how would you know?",
+        "If a WMI subscription, docker.sock mount, browser extension, or outbound shell appeared yesterday, how would you know?",
       "q.4.body":
-        "Vision computes deterministic SHA-256 baselines across Run keys, services, WMI root\\subscription, crons, authorized_keys, listening/outbound sockets, VPN tunnels, and browser extensions. With --diff, any drift is flagged immediately—paired with 24h critical event logs, WFP/EDRSilencer checks, and built-in offline JSON Sigma rules.",
+        "Vision computes deterministic SHA-256 baselines across Run keys, services, WMI root\\subscription, crons, authorized_keys, listening/outbound sockets, VPN tunnels, and browser extensions. With --diff, any drift is flagged immediately alongside 24h critical event logs, WFP/EDRSilencer checks, and built-in offline JSON Sigma rules.",
       "mod.eyebrow": "COMPLETE SCOPE",
       "mod.title": "15 read-only modules. Plainly documented.",
       "mod.f.all": "All (15)",
@@ -77,9 +77,9 @@
       "nav.github": "GitHub ↗",
       "hero.kicker": "OPEN-SOURCE MIT · ZÉRO AGENT · 100 % LOCAL · LINUX / WINDOWS / MACOS",
       "hero.headline":
-        "Tu administres un serveur et tu ne sais même pas s'il est prêt pour le post-quantique. Ton PC n'est peut-être pas sécure — et tu ne sais même pas comment vérifier.",
+        "Tu administres un serveur et tu ne sais même pas s'il est prêt pour le post-quantique. Ton PC n'est peut-être pas sécure, et tu ne sais même pas comment vérifier.",
       "hero.sub":
-        "Pas d'agent de 4 Go. Pas de compte SaaS. Aucun port ouvert. Lance une seule commande sur Windows, Linux ou macOS et vois l'état réel de ta machine en 10 secondes — avec les commandes exactes pour corriger, pas des conseils flous.",
+        "Pas d'agent de 4 Go. Pas de compte SaaS. Aucun port ouvert. Lance une seule commande sur Windows, Linux ou macOS et vois l'état réel de ta machine en 10 secondes, avec les commandes exactes pour corriger plutôt que des conseils flous.",
       "qs.tab.win": "Windows (PowerShell)",
       "qs.tab.unix": "Linux & macOS",
       "qs.meta": "1 commande · installe Python & scanners [y/N] · lance l'audit",
@@ -104,7 +104,7 @@
       "q.eyebrow": "VÉRITÉ TERRAIN",
       "q.title": "Quatre questions auxquelles personne n'aime répondre.",
       "q.aside":
-        "Clique sur une question pour voir ce que Vision vérifie nativement — sans envoyer un seul octet à l'extérieur.",
+        "Clique sur une question pour voir ce que Vision vérifie nativement, sans envoyer un seul octet à l'extérieur.",
       "q.1.title":
         "On collecte aujourd'hui ton trafic chiffré pour le déchiffrer demain. Ton OpenSSH et ton TLS sont-ils CLASSICAL ou hybrides ML-KEM ?",
       "q.1.body":
@@ -118,9 +118,9 @@
       "q.3.body":
         "Un voyant vert global cache souvent de vrais trous. Sous Linux, Vision lit /proc/<pid>/attr/current et ps -eZ pour révéler nginx, sshd, postgres ou redis tournant unconfined malgré AppArmor/SELinux actif. Sous Windows, il vérifie chaque règle ASR (Block vs Audit vs manquante), Exploit Protection, WDAC, auditpol et SMB/LLMNR/NTLM.",
       "q.4.title":
-        "Si un abonnement WMI, un montage docker.sock, une extension navigateur ou un reverse-shell sortant est apparu hier — comment le sais-tu ?",
+        "Si un abonnement WMI, un montage docker.sock, une extension navigateur ou un reverse-shell sortant est apparu hier, comment le sais-tu ?",
       "q.4.body":
-        "Vision calcule des empreintes SHA-256 déterministes sur les Run keys, services, WMI root\\subscription, crons, authorized_keys, ports en écoute et sortants, VPN et extensions. Avec --diff, toute dérive remonte tout de suite — en plus des journaux critiques 24h, contrôles WFP/EDRSilencer et règles Sigma JSON hors-ligne.",
+        "Vision calcule des empreintes SHA-256 déterministes sur les Run keys, services, WMI root\\subscription, crons, authorized_keys, ports en écoute et sortants, VPN et extensions. Avec --diff, toute dérive remonte immédiatement, en plus des journaux critiques 24h, contrôles WFP/EDRSilencer et règles Sigma JSON hors-ligne.",
       "mod.eyebrow": "COUVERTURE COMPLÈTE",
       "mod.title": "15 modules en lecture seule. Zéro boîte noire.",
       "mod.f.all": "Tous (15)",

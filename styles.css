@@ -71,17 +71,24 @@ body {
   text-decoration: none;
 }
 
-.brand-mark {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: var(--signal);
-  box-shadow: 0 0 0 3px var(--paper), 0 0 0 4.5px var(--ink);
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+.brand-eye {
+  display: block;
+  color: var(--ink);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.brand:hover .brand-mark {
-  transform: scale(1.18);
+.brand-eye .eye-pupil {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.brand:hover .brand-eye {
+  transform: scale(1.06);
+}
+
+.brand:hover .brand-eye .eye-pupil {
+  transform: scaleX(0.72) scaleY(1.06);
 }
 
 .brand-name {

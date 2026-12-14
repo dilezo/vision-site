@@ -447,21 +447,18 @@ body {
 
 .report-frame {
   margin: 0;
-  background: #0e1014;
+  background: var(--paper-alt);
   border: 1.5px solid var(--ink);
   border-radius: 10px;
   overflow: hidden;
   cursor: zoom-in;
-  box-shadow: 0 28px 60px rgba(17, 17, 17, 0.14);
+  box-shadow: 0 22px 50px rgba(17, 17, 17, 0.1);
 }
 
 .report-frame img {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  object-position: top;
   transition: opacity 0.22s ease;
 }
 

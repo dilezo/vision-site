@@ -1,11 +1,11 @@
 # Deploy vision-site from Windows PowerShell to the production server over SSH/SCP.
 # Usage:
-#   .\deploy\deploy-prod.ps1 -SshTarget user@vision.emapse.com
-#   .\deploy\deploy-prod.ps1 -SshTarget user@vision.emapse.com -SetupNginx
+#   .\deploy\deploy-prod.ps1 -SshTarget user@vision.my-website.com
+#   .\deploy\deploy-prod.ps1 -SshTarget user@vision.my-website.com -SetupNginx
 
 param(
     [string]$SshTarget = $env:VISION_SSH_HOST,
-    [string]$RemoteWebRoot = "/var/www/vision.emapse.com",
+    [string]$RemoteWebRoot = "/var/www/vision.my-website.com",
     [switch]$SetupNginx,
     [string]$CertbotEmail = ""
 )

@@ -5,10 +5,10 @@ set -euo pipefail
 # Mode 1 (on the server):
 #   sudo ./deploy/deploy-prod.sh
 # Mode 2 (remote push via SSH from Linux/macOS):
-#   VISION_SSH_HOST=user@vision.emapse.com ./deploy/deploy-prod.sh
+#   VISION_SSH_HOST=user@vision.my-website.com ./deploy/deploy-prod.sh
 
-DOMAIN="${DOMAIN:-vision.emapse.com}"
-WEBROOT="${WEBROOT:-/var/www/vision.emapse.com}"
+DOMAIN="${DOMAIN:-vision.my-website.com}"
+WEBROOT="${WEBROOT:-/var/www/vision.my-website.com}"
 SSH_HOST="${VISION_SSH_HOST:-}"
 
 SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"

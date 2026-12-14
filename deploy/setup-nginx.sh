@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Bootstrap Nginx + first Let's Encrypt certificate + hardened HTTPS vhost for vision.emapse.com.
+# Bootstrap Nginx + first Let's Encrypt certificate + hardened HTTPS vhost for vision.my-website.com.
 # Usage:
-#   sudo CERTBOT_EMAIL="admin@emapse.com" ./deploy/setup-nginx.sh
+#   sudo CERTBOT_EMAIL="admin@my-website.com" ./deploy/setup-nginx.sh
 
-DOMAIN="${DOMAIN:-vision.emapse.com}"
-WEBROOT="${WEBROOT:-/var/www/vision.emapse.com}"
+DOMAIN="${DOMAIN:-vision.my-website.com}"
+WEBROOT="${WEBROOT:-/var/www/vision.my-website.com}"
 CERTBOT_WEBROOT="${CERTBOT_WEBROOT:-/var/www/certbot}"
 CERTBOT_EMAIL="${CERTBOT_EMAIL:-}"
 
 SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)"
-BOOTSTRAP_CONF="$SCRIPT_DIR/vision.emapse.com.bootstrap.conf"
-PROD_CONF="$SCRIPT_DIR/vision.emapse.com.conf"
+BOOTSTRAP_CONF="$SCRIPT_DIR/vision.my-website.com.bootstrap.conf"
+PROD_CONF="$SCRIPT_DIR/vision.my-website.com.conf"
 
 if [[ "${EUID:-$(id -u)}" -ne 0 ]]; then
     echo "Error: run this script as root (sudo $0)." >&2
@@ -49,7 +49,7 @@ render_conf() {
     local src="$1"
     local dst="$2"
     sed \
-        -e "s|vision\.emapse\.com|${DOMAIN}|g" \
+        -e "s|vision\.my-website\.com|${DOMAIN}|g" \
         -e "s|/var/www/${DOMAIN}|${WEBROOT}|g" \
         -e "s|/var/www/certbot|${CERTBOT_WEBROOT}|g" \
         "$src" > "$dst"

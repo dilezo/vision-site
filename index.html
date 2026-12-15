@@ -5,246 +5,218 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Vision | Real Security Posture Check for Your PC &amp; Servers</title>
   <meta name="description" content="One command. 15 local security checks. Post-quantum crypto, AI/MCP exposure, plaintext .env, firewall rules, persistence, and an offline HTML report.">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23111111'/%3E%3Cpath d='M3 16 Q16 6 29 16 Q16 26 3 16 Z' fill='none' stroke='%23F4F1EA' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23E03616'/%3E%3Cpath d='M16 11.5 L17.3 16 L16 20.5 L14.7 16 Z' fill='%23111111'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23000000'/%3E%3Cpath d='M3 16 Q16 6 29 16 Q16 26 3 16 Z' fill='none' stroke='%23F0F0F0' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23E03616'/%3E%3Cpath d='M16 11.5 L17.3 16 L16 20.5 L14.7 16 Z' fill='%23000000'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&amp;family=Michroma&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <canvas class="fx-bg" id="fx" aria-hidden="true"></canvas>
   <header class="topbar" id="topbar">
     <div class="progress-bar" id="progress-bar" aria-hidden="true"></div>
     <div class="container topbar-inner">
-      <a href="#top" class="brand" aria-label="Vision Home">
-        <svg class="brand-eye" viewBox="0 0 36 22" width="32" height="20" aria-hidden="true">
-          <path class="eye-brow" d="M3 9 C10 2.5, 26 2.5, 33 9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
-          <path class="eye-outline" d="M2 12 Q18 1.5 34 12 Q18 22.5 2 12 Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
-          <circle class="eye-iris" cx="18" cy="12" r="5.6" fill="#E03616"/>
-          <path class="eye-pupil" d="M18 7.2 L19.45 12 L18 16.8 L16.55 12 Z" fill="#111111"/>
+      <a href="#top" class="brand" aria-label="Vision home">
+        <svg class="brand-eye" viewBox="0 0 36 22" width="34" height="21" aria-hidden="true">
+          <path d="M3 9 C10 2.5, 26 2.5, 33 9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M2 12 Q18 1.5 34 12 Q18 22.5 2 12 Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+          <circle class="eye-iris" cx="18" cy="12" r="5.6"/>
+          <path class="eye-pupil" d="M18 7.2 L19.45 12 L18 16.8 L16.55 12 Z"/>
         </svg>
         <span class="brand-name">VISION</span>
+        <span class="brand-sep" aria-hidden="true"></span>
         <span class="version-tag">v0.5.0</span>
       </a>
 
       <nav class="nav-links" aria-label="Primary navigation">
-        <a href="#questions" data-i18n="nav.questions">Blind Spots</a>
-        <a href="#report" data-i18n="nav.report">The Report</a>
-        <a href="#modules" data-i18n="nav.modules">15 Modules</a>
+        <a href="#report" data-i18n="nav.report">THE REPORT</a>
+        <a href="#questions" data-i18n="nav.questions">BLIND SPOTS</a>
+        <a href="#modules" data-i18n="nav.modules">15 MODULES</a>
+        <a href="#tools" data-i18n="nav.tools">21 TOOLS</a>
       </nav>
 
       <div class="topbar-actions">
         <button type="button" class="lang-toggle" id="lang-toggle" aria-label="Switch language">
           <span data-lang-opt="en" class="active">EN</span>
-          <span class="sep">/</span>
           <span data-lang-opt="fr">FR</span>
         </button>
-        <a href="https://github.com/dilezo/vision" target="_blank" rel="noopener noreferrer" class="gh-link">
-          <span data-i18n="nav.github">GitHub ↗</span>
-        </a>
+        <a href="https://github.com/dilezo/vision" target="_blank" rel="noopener noreferrer" class="btn-line" data-i18n="nav.github">GITHUB</a>
       </div>
     </div>
+    <div class="ascii-rule" aria-hidden="true"></div>
   </header>
 
   <main id="top">
-    <!-- HERO MANIFESTO + ONE COMMAND -->
+    <!-- HERO -->
     <section class="hero">
-      <div class="container">
-        <div class="hero-kicker reveal-in">
-          <span class="kicker-dot" aria-hidden="true"></span>
-          <span data-i18n="hero.kicker">OPEN-SOURCE MIT · ZERO AGENT · 100% LOCAL · LINUX / WINDOWS / MACOS</span>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="kicker reveal-in" data-i18n="hero.kicker">&gt; FREE AND OPEN SOURCE / NOTHING LEAVES YOUR MACHINE / LINUX, WINDOWS, MACOS</p>
+
+          <h1 class="hero-headline reveal-in" data-i18n="hero.headline">Your machine has open doors you've never seen. Vision finds them.</h1>
+
+          <p class="hero-sub reveal-in" data-i18n="hero.sub">One command on Windows, Linux, or macOS. In under a minute, see the real state of your PC or server, with the exact command to fix each issue. Free, open source, and no data ever leaves your machine.</p>
+
+          <div class="term reveal-in" id="quickstart">
+            <div class="term-head">
+              <span class="term-label">[ QUICKSTART ]</span>
+              <div class="os-tabs" role="tablist" aria-label="Select operating system">
+                <button type="button" class="os-tab active" data-os="windows" role="tab" aria-selected="true" data-i18n="qs.tab.win">WINDOWS</button>
+                <button type="button" class="os-tab" data-os="unix" role="tab" aria-selected="false" data-i18n="qs.tab.unix">LINUX / MACOS</button>
+              </div>
+            </div>
+            <div class="term-body">
+              <code class="cmd"><span class="cmd-prompt" id="cmd-prompt" aria-hidden="true">PS&gt; </span><span id="one-cmd">git clone https://github.com/dilezo/vision.git; cd vision; .\launch.ps1</span></code>
+              <button type="button" class="btn-line btn-sm" id="copy-one-cmd" data-i18n="qs.copy">COPY</button>
+            </div>
+            <p class="term-note" data-i18n="qs.note">Checks if Python 3 is present (offers to install it via winget, apt, dnf, pacman or brew), asks before installing any optional open source scanner (Trivy, Gitleaks...), then runs all 15 checks and opens your static HTML report.</p>
+            <details class="drawer">
+              <summary data-i18n="qs.drawer.title">For admins and CI: manual CLI flags</summary>
+              <div class="drawer-grid">
+                <div class="drawer-row"><code>python vision.py --format all --diff</code><span data-i18n="qs.drawer.all">Non-interactive CLI + JSON + HTML with drift diff</span></div>
+                <div class="drawer-row"><code>python vision.py --check crypto --info</code><span data-i18n="qs.drawer.check">Audit a single module (crypto, network, hardening, ai...)</span></div>
+                <div class="drawer-row"><code>python vision.py --tools</code><span data-i18n="qs.drawer.tools">Inspect installed vs missing optional scanners on this OS</span></div>
+                <div class="drawer-row"><code>python vision.py --install-missing</code><span data-i18n="qs.drawer.install">Trigger the interactive [y/N] installer standalone</span></div>
+              </div>
+            </details>
+          </div>
         </div>
 
-        <h1 class="hero-headline reveal-in" data-i18n="hero.headline">
-          You manage a server and don't even know if it's post-quantum ready. Your PC might not be secure, and you have no idea how to check.
-        </h1>
-
-        <p class="hero-sub reveal-in" data-i18n="hero.sub">
-          No 4 GB agent. No SaaS account. No open ports. Run one command on Windows, Linux, or macOS and get the exact state of your machine in 10 seconds, with copy-paste fixes instead of vague advice.
-        </p>
-
-        <!-- SINGLE COMMAND LAUNCHER -->
-        <div class="launcher-box reveal-in" id="quickstart">
-          <div class="launcher-top">
-            <div class="os-tabs" role="tablist" aria-label="Select operating system">
-              <button type="button" class="os-tab active" data-os="windows" role="tab" aria-selected="true" data-i18n="qs.tab.win">Windows (PowerShell)</button>
-              <button type="button" class="os-tab" data-os="unix" role="tab" aria-selected="false" data-i18n="qs.tab.unix">Linux &amp; macOS</button>
-            </div>
-            <span class="launcher-meta" data-i18n="qs.meta">1 command · installs Python &amp; scanners [y/N] · launches audit</span>
-          </div>
-
-          <div class="command-bar">
-            <span class="cmd-prompt" aria-hidden="true">&gt;</span>
-            <code class="cmd-code" id="one-cmd">git clone https://github.com/dilezo/vision.git; cd vision; .\launch.ps1</code>
-            <button type="button" class="copy-btn" id="copy-one-cmd" data-i18n="qs.copy">Copy</button>
-          </div>
-
-          <p class="launcher-note" data-i18n="qs.note">
-            Checks if Python 3 is present (offers to install it via winget / apt / dnf / pacman / brew), asks [y/N] before installing optional scanners (Trivy, Gitleaks, Lynis…), then runs all 15 checks and opens your static HTML report.
-          </p>
-
-          <details class="tech-drawer">
-            <summary data-i18n="qs.drawer.title">For sysadmins &amp; CI: manual CLI flags (--format, --check, --diff, --tools)</summary>
-            <div class="drawer-grid">
-              <div class="drawer-row">
-                <code id="cli-all">python vision.py --format all --diff</code>
-                <span data-i18n="qs.drawer.all">Non-interactive CLI + JSON + HTML with drift diff</span>
-              </div>
-              <div class="drawer-row">
-                <code id="cli-check">python vision.py --check crypto --info</code>
-                <span data-i18n="qs.drawer.check">Audit a single module (crypto, network, hardening, ai…)</span>
-              </div>
-              <div class="drawer-row">
-                <code id="cli-tools">python vision.py --tools</code>
-                <span data-i18n="qs.drawer.tools">Inspect installed vs missing optional scanners on this OS</span>
-              </div>
-              <div class="drawer-row">
-                <code id="cli-install">python vision.py --install-missing</code>
-                <span data-i18n="qs.drawer.install">Trigger interactive [y/N] installer standalone</span>
-              </div>
-            </div>
-          </details>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="hero-eye" id="hero-eye"></div>
         </div>
       </div>
     </section>
 
-    <!-- PRODUCT REPORT FRAME -->
+    <!-- REPORT -->
     <section class="section" id="report">
       <div class="container">
-        <div class="section-header-row reveal">
+        <div class="section-head reveal">
           <div>
-            <span class="section-index">01 / <span data-i18n="report.eyebrow">THE OUTPUT</span></span>
-            <h2 class="section-title" data-i18n="report.title">One static HTML file. Action Required vs. Visibility.</h2>
+            <p class="section-index">01 // <span data-i18n="report.eyebrow">THE OUTPUT</span></p>
+            <h2 class="section-title" data-i18n="report.title">One report, two lists: what to fix now, and what to keep an eye on.</h2>
           </div>
-          <div class="media-switch" role="tablist" aria-label="Preview format">
-            <button type="button" class="switch-btn active" data-media="png" role="tab" aria-selected="true" data-i18n="report.btn.png">HTML Report</button>
-            <button type="button" class="switch-btn" data-media="gif" role="tab" aria-selected="false" data-i18n="report.btn.gif">15s Live Run</button>
-            <button type="button" class="switch-btn" id="open-lightbox" data-i18n="report.btn.zoom">Full Screen ↗</button>
+          <div class="seg" role="tablist" aria-label="Preview format">
+            <button type="button" class="seg-btn active" data-media="png" role="tab" aria-selected="true" data-i18n="report.btn.png">HTML REPORT</button>
+            <button type="button" class="seg-btn" data-media="gif" role="tab" aria-selected="false" data-i18n="report.btn.gif">15S LIVE RUN</button>
+            <button type="button" class="seg-btn" id="open-lightbox" data-i18n="report.btn.zoom">FULL SCREEN</button>
           </div>
         </div>
 
         <figure class="report-frame reveal" id="report-frame">
-          <img src="assets/dashboard.png" alt="Vision static HTML security report separating Action Required from Visibility" id="report-img" loading="eager">
-          <figcaption class="report-caption">
-            <span id="report-cap-text" data-i18n="report.cap.png">Separates actionable alerts (with exact remediation commands) from continuous SHA-256 baseline visibility and MITRE ATT&amp;CK / D3FEND tags.</span>
-          </figcaption>
+          <span class="corner tl" aria-hidden="true"></span><span class="corner tr" aria-hidden="true"></span>
+          <span class="corner bl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
+          <img src="assets/dashboard.png" alt="Vision static HTML security report separating Action Required from Visibility" id="report-img" loading="lazy">
         </figure>
+        <p class="report-caption reveal"><span class="caption-tag">&gt;</span> <span id="report-cap-text" data-i18n="report.cap.png">Separates actionable alerts (with exact remediation commands) from continuous SHA-256 baseline visibility and MITRE ATT&amp;CK / D3FEND tags.</span></p>
       </div>
     </section>
 
-    <!-- PROVOCATIVE REALITY CHECK -->
+    <!-- REALITY CHECK -->
     <section class="section" id="questions">
       <div class="container">
-        <div class="section-header-row reveal">
+        <div class="section-head reveal">
           <div>
-            <span class="section-index">02 / <span data-i18n="q.eyebrow">REALITY CHECK</span></span>
-            <h2 class="section-title" data-i18n="q.title">Four questions every admin hates answering.</h2>
+            <p class="section-index">02 // <span data-i18n="q.eyebrow">REALITY CHECK</span></p>
+            <h2 class="section-title" data-i18n="q.title">Four blind spots on almost every machine.</h2>
           </div>
-          <p class="section-aside" data-i18n="q.aside">Click any row to see what Vision checks natively, without sending a single byte outside your machine.</p>
+          <p class="section-aside" data-i18n="q.aside">Each question in plain words. Open it to see exactly what Vision checks, without sending a single byte outside your machine.</p>
         </div>
 
-        <div class="check-list reveal" id="reality-list">
-          <details class="check-item" open>
-            <summary>
-              <span class="item-num">01</span>
-              <span class="item-question" data-i18n="q.1.title">Attackers harvest encrypted traffic today to decrypt it tomorrow. Are your OpenSSH and TLS endpoints CLASSICAL or ML-KEM hybrid?</span>
-              <span class="item-plus" aria-hidden="true">+</span>
-            </summary>
-            <div class="item-body">
-              <p data-i18n="q.1.body">Vision classifies your OpenSSH client/server and TLS 1.3 targets as CLASSICAL, HYBRID, or HYBRID ENFORCED (X25519MLKEM768 / sntrup761), detects unencrypted ~/.ssh or PEM private keys on disk, checks Windows Schannel / Linux crypto-policies, and inventories Cert:\LocalMachine\Root for unexpected MITM Root CAs.</p>
-            </div>
+        <div class="checks reveal">
+          <details class="check" open>
+            <summary><span class="check-mark" aria-hidden="true"></span><span class="check-q" data-i18n="q.1.title">Your encrypted connections can be recorded today and broken tomorrow by a quantum computer. Are yours protected?</span></summary>
+            <p class="check-a" data-i18n="q.1.body">Vision classifies your OpenSSH client/server and TLS 1.3 targets as CLASSICAL, HYBRID, or HYBRID ENFORCED (X25519MLKEM768 / sntrup761), detects unencrypted ~/.ssh or PEM private keys on disk, checks Windows Schannel / Linux crypto-policies, and inventories Cert:\LocalMachine\Root for unexpected MITM Root CAs.</p>
           </details>
-
-          <details class="check-item">
-            <summary>
-              <span class="item-num">02</span>
-              <span class="item-question" data-i18n="q.2.title">You installed Ollama, MCP servers, and AI skills locally. Which ones are listening on 0.0.0.0 or leaking tokens in plain .env files?</span>
-              <span class="item-plus" aria-hidden="true">+</span>
-            </summary>
-            <div class="item-body">
-              <p data-i18n="q.2.body">Vision flags inference ports (11434, 1234, 8188) bound to all interfaces, audits Cursor/Claude/Antigravity/Gemini MCP JSON configs for hardcoded tokens, scans SKILL.md rules for hidden Unicode smuggling or pipe-to-shell RCE, and detects plaintext .env files in repos (never logging secret values) while recommending SOPS + age or dotenvx.</p>
-            </div>
+          <details class="check">
+            <summary><span class="check-mark" aria-hidden="true"></span><span class="check-q" data-i18n="q.2.title">Your local AI tools (Ollama, MCP servers, skills) can open your machine to the network or leave your keys lying around. Do you know which ones?</span></summary>
+            <p class="check-a" data-i18n="q.2.body">Vision flags inference ports (11434, 1234, 8188) bound to all interfaces, audits Cursor/Claude/Antigravity/Gemini MCP JSON configs for hardcoded tokens, scans SKILL.md rules for hidden Unicode smuggling or pipe-to-shell RCE, and detects plaintext .env files in repos (never logging secret values) while recommending SOPS + age or dotenvx.</p>
           </details>
-
-          <details class="check-item">
-            <summary>
-              <span class="item-num">03</span>
-              <span class="item-question" data-i18n="q.3.title">AppArmor, SELinux, or Defender says "Enabled". How many exposed daemons are actually unconfined, or rules left in Audit mode?</span>
-              <span class="item-plus" aria-hidden="true">+</span>
-            </summary>
-            <div class="item-body">
-              <p data-i18n="q.3.body">A green global switch hides real exposure. On Linux, Vision reads /proc/&lt;pid&gt;/attr/current and ps -eZ to flag nginx, sshd, postgres, or redis running unconfined even when AppArmor/SELinux is on. On Windows, it inspects Defender ASR rules one GUID at a time (Block vs Audit vs missing), Exploit Protection (Get-ProcessMitigation -System), WDAC, auditpol, and SMB/LLMNR/NTLM.</p>
-            </div>
+          <details class="check">
+            <summary><span class="check-mark" aria-hidden="true"></span><span class="check-q" data-i18n="q.3.title">Your antivirus or security module says "Enabled". Is it really blocking anything?</span></summary>
+            <p class="check-a" data-i18n="q.3.body">A green global switch hides real exposure. On Linux, Vision reads /proc/&lt;pid&gt;/attr/current and ps -eZ to flag nginx, sshd, postgres, or redis running unconfined even when AppArmor/SELinux is on. On Windows, it inspects Defender ASR rules one GUID at a time (Block vs Audit vs missing), Exploit Protection (Get-ProcessMitigation -System), WDAC, auditpol, and SMB/LLMNR/NTLM.</p>
           </details>
-
-          <details class="check-item">
-            <summary>
-              <span class="item-num">04</span>
-              <span class="item-question" data-i18n="q.4.title">If a WMI subscription, docker.sock mount, browser extension, or outbound shell appeared yesterday, how would you know?</span>
-              <span class="item-plus" aria-hidden="true">+</span>
-            </summary>
-            <div class="item-body">
-              <p data-i18n="q.4.body">Vision computes deterministic SHA-256 baselines across Run keys, services, WMI root\subscription, crons, authorized_keys, listening/outbound sockets, VPN tunnels, and browser extensions. With --diff, any drift is flagged immediately alongside 24h critical event logs, WFP/EDRSilencer checks, and built-in offline JSON Sigma rules.</p>
-            </div>
+          <details class="check">
+            <summary><span class="check-mark" aria-hidden="true"></span><span class="check-q" data-i18n="q.4.title">If a program had slipped into your machine's startup yesterday, would you notice?</span></summary>
+            <p class="check-a" data-i18n="q.4.body">Vision computes deterministic SHA-256 baselines across Run keys, services, WMI root\subscription, crons, authorized_keys, listening/outbound sockets, VPN tunnels, and browser extensions. With --diff, any drift is flagged immediately alongside 24h critical event logs, WFP/EDRSilencer checks, and built-in offline JSON Sigma rules.</p>
           </details>
         </div>
       </div>
     </section>
 
-    <!-- CLEAN 15-MODULE INDEX -->
+    <!-- MODULES -->
     <section class="section" id="modules">
       <div class="container">
-        <div class="section-header-row reveal">
+        <div class="section-head reveal">
           <div>
-            <span class="section-index">03 / <span data-i18n="mod.eyebrow">COMPLETE SCOPE</span></span>
+            <p class="section-index">03 // <span data-i18n="mod.eyebrow">COMPLETE SCOPE</span></p>
             <h2 class="section-title" data-i18n="mod.title">15 read-only modules. Plainly documented.</h2>
           </div>
-          <div class="filter-tabs" role="tablist" aria-label="Filter modules">
-            <button type="button" class="filter-tab active" data-filter="all" data-i18n="mod.f.all">All (15)</button>
-            <button type="button" class="filter-tab" data-filter="network" data-i18n="mod.f.net">Network</button>
-            <button type="button" class="filter-tab" data-filter="crypto" data-i18n="mod.f.crypto">Crypto &amp; PQC</button>
-            <button type="button" class="filter-tab" data-filter="ai" data-i18n="mod.f.ai">AI &amp; AppSec</button>
-            <button type="button" class="filter-tab" data-filter="hardening" data-i18n="mod.f.hard">OS &amp; Hardening</button>
-            <button type="button" class="filter-tab" data-filter="runtime" data-i18n="mod.f.run">Runtime &amp; Persistence</button>
-          </div>
         </div>
-
-        <div class="module-table" id="module-table"></div>
+        <div class="filters reveal" role="tablist" aria-label="Filter modules">
+          <button type="button" class="filter-tab active" data-filter="all" data-i18n="mod.f.all">ALL (15)</button>
+          <button type="button" class="filter-tab" data-filter="network" data-i18n="mod.f.net">NETWORK</button>
+          <button type="button" class="filter-tab" data-filter="crypto" data-i18n="mod.f.crypto">CRYPTO &amp; PQC</button>
+          <button type="button" class="filter-tab" data-filter="ai" data-i18n="mod.f.ai">AI &amp; APPSEC</button>
+          <button type="button" class="filter-tab" data-filter="hardening" data-i18n="mod.f.hard">OS &amp; HARDENING</button>
+          <button type="button" class="filter-tab" data-filter="runtime" data-i18n="mod.f.run">RUNTIME &amp; PERSISTENCE</button>
+        </div>
+        <div class="modules reveal" id="module-table"></div>
       </div>
     </section>
 
-    <!-- FINAL CTA BAND -->
-    <section class="section closing">
-      <div class="container closing-inner reveal">
-        <div>
-          <h2 class="closing-title" data-i18n="close.title">Stop guessing what your machine is exposing.</h2>
-          <p class="closing-sub" data-i18n="close.sub">Read-only. Pure Python 3 standard library. MIT Licensed. Includes a 9-domain SME Audit Guide for teams.</p>
+    <section class="section" id="tools">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <p class="section-index">04 // <span data-i18n="tools.eyebrow">TOOLBOX</span></p>
+            <h2 class="section-title" data-i18n="tools.title">21 open source tools. Installed only if you want them.</h2>
+          </div>
+          <p class="section-aside" data-i18n="tools.aside">Vision itself only needs Python's standard library. These community-proven scanners add depth when they are present, and Vision asks before installing any of them.</p>
         </div>
+        <div class="filters reveal" role="tablist" aria-label="Filter tools by platform">
+          <button type="button" class="filter-tab tool-tab active" data-platform="all">ALL</button>
+          <button type="button" class="filter-tab tool-tab" data-platform="w">WINDOWS</button>
+          <button type="button" class="filter-tab tool-tab" data-platform="l">LINUX</button>
+          <button type="button" class="filter-tab tool-tab" data-platform="m">MACOS</button>
+        </div>
+        <div class="modules reveal" id="tool-table"></div>
+        <div class="tool-notes reveal" id="tool-notes"></div>
+      </div>
+    </section>
+
+    <!-- CLOSING + FOOTER -->
+    <section class="closing">
+      <div class="container closing-inner reveal">
+        <h2 class="closing-title" data-i18n="close.title">Stop guessing what your machine is exposing.</h2>
+        <p class="closing-sub" data-i18n="close.sub">Free, read-only, nothing leaves your machine. Pure Python, zero dependencies. Works with 21 well-known open source tools, installed only if you want them. Includes a 9-domain audit guide for teams.</p>
         <div class="closing-actions">
-          <a href="#quickstart" class="btn-ink" data-i18n="close.cta1">Run in 1 Command ↑</a>
-          <a href="https://github.com/dilezo/vision" target="_blank" rel="noopener noreferrer" class="btn-paper" data-i18n="close.cta2">View Source on GitHub ↗</a>
+          <a href="#quickstart" class="btn-solid" data-i18n="close.cta1">RUN IN 1 COMMAND</a>
+          <a href="https://github.com/dilezo/vision" target="_blank" rel="noopener noreferrer" class="btn-line" data-i18n="close.cta2">VIEW SOURCE ON GITHUB</a>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="footer">
-    <div class="container footer-inner">
-      <span class="footer-brand" data-i18n="footer.left">VISION v0.5.0 · MIT License · dilezo</span>
-      <nav class="footer-links" aria-label="Documentation links">
-        <a href="https://github.com/dilezo/vision" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="https://github.com/dilezo/vision/blob/main/docs/COMMANDS_REFERENCE.md" target="_blank" rel="noopener noreferrer" data-i18n="footer.cmds">Commands Reference</a>
-        <a href="https://github.com/dilezo/vision/blob/main/docs/SMB_AUDIT_GUIDE.md" target="_blank" rel="noopener noreferrer" data-i18n="footer.smb">SME Audit Guide</a>
-        <a href="https://github.com/dilezo/vision/blob/main/docs/SECURITY_LANDSCAPE.md" target="_blank" rel="noopener noreferrer">MITRE &amp; Landscape</a>
-      </nav>
+  <footer class="site-footer">
+    <div class="container footer">
+        <span class="footer-brand" data-i18n="footer.left">VISION v0.5.0 / MIT LICENSE / DILEZO &amp; OZELID</span>
+        <nav class="footer-links" aria-label="Documentation links">
+          <a href="https://github.com/dilezo/vision" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://github.com/dilezo/vision/blob/main/docs/COMMANDS_REFERENCE.md" target="_blank" rel="noopener noreferrer" data-i18n="footer.cmds">Commands reference</a>
+          <a href="https://github.com/dilezo/vision/blob/main/docs/SMB_AUDIT_GUIDE.md" target="_blank" rel="noopener noreferrer" data-i18n="footer.smb">SME audit guide</a>
+          <a href="https://github.com/dilezo/vision/blob/main/docs/SECURITY_LANDSCAPE.md" target="_blank" rel="noopener noreferrer">MITRE &amp; landscape</a>
+        </nav>
     </div>
   </footer>
 
-  <!-- LIGHTBOX -->
   <div class="lightbox" id="lightbox" hidden aria-modal="true" role="dialog" aria-label="Full screen preview">
-    <button type="button" class="lightbox-close" id="close-lightbox" aria-label="Close">&times;</button>
+    <button type="button" class="lightbox-close btn-line btn-sm" id="close-lightbox" aria-label="Close">[ ESC ]</button>
     <img src="" alt="" id="lightbox-img">
   </div>
 
+  <script src="fx.js" defer></script>
   <script src="app.js" defer></script>
 </body>
 </html>

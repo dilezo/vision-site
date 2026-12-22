@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vérifier la sécurité de ses outils de dev et agents IA locaux (Ollama, MCP, .env) | Vision</title>
+  <meta name="description" content="Auditez vos ports IA locaux (11434 Ollama, 1234 LM Studio, 8188 ComfyUI), configs MCP (Cursor, Claude, Antigravity, Gemini), SKILL.md et fichiers .env en clair sans logger les secrets.">
+  <meta name="theme-color" content="#000000">
+  <link rel="canonical" href="https://dilezo.github.io/vision-site/guides/securite-outils-ia-mcp/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vision">
+  <meta property="og:title" content="Vérifier la sécurité de ses outils de dev et agents IA locaux (Ollama, MCP, SKILL.md, .env)">
+  <meta property="og:description" content="Détectez les ports d'inférence IA exposés sur 0.0.0.0, tokens MCP en dur, SKILL.md piégés et fichiers .env non chiffrés avec Vision v0.5.0.">
+  <meta property="og:url" content="https://dilezo.github.io/vision-site/guides/securite-outils-ia-mcp/">
+  <meta property="og:image" content="https://dilezo.github.io/vision-site/assets/dashboard.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Sécurité des outils de dev et agents IA locaux (Ollama, MCP, .env)">
+  <meta name="twitter:description" content="Audit local en lecture seule : modules ai &amp; appsec, SkillSpector et Snyk Agent Scan opt-in.">
+  <meta name="twitter:image" content="https://dilezo.github.io/vision-site/assets/dashboard.png">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23000000'/%3E%3Cpath d='M3 16 Q16 6 29 16 Q16 26 3 16 Z' fill='none' stroke='%23F0F0F0' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23E03616'/%3E%3Cpath d='M16 11.5 L17.3 16 L16 20.5 L14.7 16 Z' fill='%23000000'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&amp;family=Michroma&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "Vérifier la sécurité de ses outils de dev et agents IA locaux (Ollama, MCP, SKILL.md, .env)",
+        "description": "Méthode pratique pour auditer les ports d'inférence IA locaux, les configurations JSON MCP, les règles SKILL.md et les fichiers .env en clair avec Vision v0.5.0.",
+        "inLanguage": "fr",
+        "url": "https://dilezo.github.io/vision-site/guides/securite-outils-ia-mcp/",
+        "author": [
+          { "@type": "Person", "name": "Dilezo" },
+          { "@type": "Person", "name": "Ozelid" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Quels ports d'inférence IA locaux Vision vérifie-t-il ?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Vision signale notamment les ports 11434 (Ollama), 1234 (LM Studio) et 8188 (ComfyUI) lorsqu'ils sont liés à toutes les interfaces réseau (0.0.0.0)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Vision affiche-t-il ou enregistre-t-il la valeur de mes secrets .env ?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Non. Le module appsec détecte la présence de fichiers .env en clair dans les dépôts, vérifie les permissions (0600) et le suivi Git, sans jamais journaliser la valeur des secrets. Il recommande ensuite SOPS + age ou dotenvx."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Quels scanners spécialisés agents IA Vision peut-il activer en option ?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Sur confirmation explicite [y/N], Vision propose d'intégrer SkillSpector (revue de skills d'agents IA) et Snyk Agent Scan (configurations MCP et agents IA), en plus de Gitleaks, OSV-Scanner, Semgrep, Hadolint et Trivy pour le volet AppSec."
+            }
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Vision", "item": "https://dilezo.github.io/vision-site/" },
+          { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://dilezo.github.io/vision-site/guides/" },
+          { "@type": "ListItem", "position": 3, "name": "Sécurité outils IA & MCP", "item": "https://dilezo.github.io/vision-site/guides/securite-outils-ia-mcp/" }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <canvas class="fx-bg" id="fx" aria-hidden="true"></canvas>
+  <header class="topbar" id="topbar">
+    <div class="progress-bar" id="progress-bar" aria-hidden="true"></div>
+    <div class="container topbar-inner">
+      <a href="../../index.html" class="brand" aria-label="Vision accueil">
+        <svg class="brand-eye" viewBox="0 0 36 22" width="34" height="21" aria-hidden="true">
+          <path d="M3 9 C10 2.5, 26 2.5, 33 9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M2 12 Q18 1.5 34 12 Q18 22.5 2 12 Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+          <circle class="eye-iris" cx="18" cy="12" r="5.6"/>
+          <path class="eye-pupil" d="M18 7.2 L19.45 12 L18 16.8 L16.55 12 Z"/>
+        </svg>
+        <span class="brand-name">VISION</span>
+        <span class="brand-sep" aria-hidden="true"></span>
+        <span class="version-tag">v0.5.0</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navigation principale">
+        <a href="../../index.html">ACCUEIL</a>
+        <a href="../">GUIDES</a>
+        <a href="../vision-vs-nmap-lynis-ss/">COMPARATIF</a>
+        <a href="../checklist-securite-serveur/">CHECKLIST</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <a href="https://github.com/dilezo/vision" target="_blank" rel="noopener noreferrer" class="btn-line">GITHUB</a>
+      </div>
+    </div>
+    <div class="ascii-rule" aria-hidden="true"></div>
+  </header>
+
+  <main id="top">
+    <section class="guide-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Fil d'Ariane">
+          <a href="../../index.html">VISION</a>
+          <span class="sep">/</span>
+          <a href="../">GUIDES</a>
+          <span class="sep">/</span>
+          <span aria-current="page">SÉCURITÉ OUTILS IA &amp; MCP</span>
+        </nav>
+        <p class="kicker reveal-in">&gt; IA LOCALE &amp; APPSEC / LECTURE SEULE / POSTES DEV &amp; SERVEURS</p>
+        <h1 class="hero-headline reveal-in">Vérifier la sécurité de ses outils de dev et agents IA locaux.</h1>
+        <p class="hero-sub reveal-in">Ollama, LM Studio, ComfyUI, serveurs MCP, fichiers <code>SKILL.md</code> et <code>.env</code> en clair : comment auditer cette nouvelle surface d'attaque sans envoyer vos fichiers ni vos clés hors de votre machine.</p>
+        <div class="guide-meta reveal-in">
+          <span>MOD : ai, appsec</span>
+          <span>ZÉRO FUITE DE SECRETS</span>
+          <span>LNX / WIN / MAC</span>
+        </div>
+
+        <div class="answer-box reveal-in">
+          <span class="answer-label">[ RÉPONSE DIRECTE ]</span>
+          <p>Les postes développeurs et serveurs hébergeant des outils IA locaux cumulent quatre risques souvent absents des scanners classiques : ports d'inférence exposés sur <code>0.0.0.0</code> (<code>11434</code>, <code>1234</code>, <code>8188</code>), tokens en clair dans les fichiers JSON MCP (Cursor, Claude, Antigravity, Gemini), instructions piégées dans <code>SKILL.md</code> (Unicode caché, <code>curl | sh</code>) et fichiers <code>.env</code> non chiffrés. Vision audite ces quatre points localement via les modules <code>ai</code> et <code>appsec</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="guide-section">
+      <div class="container">
+        <p class="section-index">01 // PORTS D'INFÉRENCE IA</p>
+        <h2 class="section-title">Repérer les serveurs IA liés à toutes les interfaces</h2>
+        <div class="guide-prose reveal">
+          <p>Un moteur d'inférence local devrait écouter uniquement sur la boucle locale (<code>127.0.0.1</code>). Dès qu'il écoute sur <code>0.0.0.0</code>, il devient joignable depuis le réseau sans authentification intégrée dans la plupart des configurations par défaut.</p>
+          <ul>
+            <li><code>11434</code> — Ollama</li>
+            <li><code>1234</code> — LM Studio</li>
+            <li><code>8188</code> — ComfyUI</li>
+          </ul>
+        </div>
+        <div class="term reveal">
+          <div class="term-head">
+            <span class="term-label">[ MODULE AI ]</span>
+          </div>
+          <div class="term-body">
+            <code class="cmd"><span class="cmd-prompt" data-cmd-prompt aria-hidden="true">$ </span><span data-cmd-text>python vision.py --check ai --info</span></code>
+            <button type="button" class="btn-line btn-sm" data-copy-btn>COPIER</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="guide-section">
+      <div class="container">
+        <p class="section-index">02 // MCP &amp; SKILL.MD</p>
+        <h2 class="section-title">Auditer les configs JSON MCP et les règles <code>SKILL.md</code></h2>
+        <div class="guide-prose reveal">
+          <p>Les agents de code chargent des fichiers JSON MCP et des fichiers d'instructions Markdown directement dans leur contexte. Une configuration négligée peut exposer des clés API ou exécuter des commandes arbitraires.</p>
+          <h3>Ce que Vision contrôle</h3>
+          <ul>
+            <li>Configurations JSON MCP de <strong>Cursor</strong>, <strong>Claude</strong>, <strong>Antigravity</strong> et <strong>Gemini</strong> à la recherche de tokens codés en dur dans les variables d'environnement.</li>
+            <li>Analyse statique des fichiers <code>SKILL.md</code> : détection de caractères Unicode dissimulés (<em>Unicode smuggling</em>), de motifs pipe-to-shell RCE (<code>curl | sh</code>) et d'injections de prompt.</li>
+            <li>Intégration opt-in de <a href="https://github.com/NVIDIA/skillspector" target="_blank" rel="noopener noreferrer">SkillSpector</a> (revue de skills) et <a href="https://github.com/snyk/agent-scan" target="_blank" rel="noopener noreferrer">Snyk Agent Scan</a> (configs MCP et agents IA).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="guide-section">
+      <div class="container">
+        <p class="section-index">03 // SECRETS .ENV &amp; APPSEC</p>
+        <h2 class="section-title">Détecter les <code>.env</code> en clair sans jamais logger leur contenu</h2>
+        <div class="guide-prose reveal">
+          <p>Stocker des clés de production dans un fichier <code>.env</code> en clair avec des permissions trop larges reste une cause majeure de fuite. Le module <code>appsec</code> réalise un audit natif sans jamais écrire la valeur d'un secret dans les journaux ni dans le rapport.</p>
+          <ul>
+            <li>Vérification de la présence de fichiers <code>.env</code> en clair, des permissions (<code>0600</code>) et du suivi Git.</li>
+            <li>Recommandation d'alternatives chiffrées : <code>SOPS + age</code> ou <code>dotenvx</code>.</li>
+            <li>Wrappers opt-in vers <strong>Gitleaks</strong> (secrets committés), <strong>OSV-Scanner</strong> (dépendances vulnérables), <strong>Trivy</strong> (CVE/misconfigs), <strong>Hadolint</strong> (Dockerfile) et <strong>Semgrep</strong> (SAST).</li>
+          </ul>
+        </div>
+        <div class="term reveal">
+          <div class="term-head">
+            <span class="term-label">[ MODULE APPSEC ]</span>
+          </div>
+          <div class="term-body">
+            <code class="cmd"><span class="cmd-prompt" data-cmd-prompt aria-hidden="true">$ </span><span data-cmd-text>python vision.py --check appsec --info</span></code>
+            <button type="button" class="btn-line btn-sm" data-copy-btn>COPIER</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="guide-section">
+      <div class="container">
+        <p class="section-index">04 // BOÎTE À OUTILS OPT-IN</p>
+        <h2 class="section-title">Inspecter et installer à la demande les 21 scanners open source</h2>
+        <div class="guide-prose reveal">
+          <p>Vision fonctionne sans aucune dépendance externe (Python 3 stdlib). Pour aller plus loin sur vos dépôts et agents IA, vous pouvez lister les scanners disponibles sur votre système puis choisir explicitement (<code>[y/N]</code>) lesquels installer.</p>
+        </div>
+        <div class="term reveal">
+          <div class="term-head">
+            <span class="term-label">[ GESTION DES SCANNERS ]</span>
+            <div class="os-tabs" role="tablist" aria-label="Choisir la commande">
+              <button type="button" class="os-tab active" data-prompt="$ " data-cmd="python vision.py --tools" role="tab" aria-selected="true">LISTER</button>
+              <button type="button" class="os-tab" data-prompt="$ " data-cmd="python vision.py --install-missing" role="tab" aria-selected="false">INSTALLER [y/N]</button>
+            </div>
+          </div>
+          <div class="term-body">
+            <code class="cmd"><span class="cmd-prompt" data-cmd-prompt aria-hidden="true">$ </span><span data-cmd-text>python vision.py --tools</span></code>
+            <button type="button" class="btn-line btn-sm" data-copy-btn>COPIER</button>
+          </div>
+        </div>
+
+        <ul class="ref-list reveal" aria-label="Référentiels cités">
+          <li><span class="ref-badge">OWASP Top 10 for LLM Applications</span></li>
+          <li><span class="ref-badge">OWASP Secrets Management Cheat Sheet</span></li>
+          <li><span class="ref-badge">MITRE ATT&amp;CK</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="guide-section">
+      <div class="container">
+        <p class="section-index">05 // QUESTIONS FRÉQUENTES</p>
+        <h2 class="section-title">FAQ — Sécurité des outils IA locaux &amp; MCP</h2>
+        <div class="checks reveal">
+          <details class="check" open>
+            <summary><span class="check-mark" aria-hidden="true"></span><span class="check-q">Quels ports d'inférence IA locaux Vision vérifie-t-il ?</span></summary>
+            <p class="check-a">Vision signale notamment les ports <code>11434</code> (Ollama), <code>1234</code> (LM Studio) et <code>8188</code> (ComfyUI) lorsqu'ils sont liés à toutes les interfaces réseau (<code>0.0.0.0</code>).</p>
+          </details>
+          <details class="check">
+            <summary><span class="check-mark" aria-hidden="true"></span><span class="check-q">Vision affiche-t-il ou enregistre-t-il la valeur de mes secrets <code>.env</code> ?</span></summary>
+            <p class="check-a">Non. Le module <code>appsec</code> détecte la présence de fichiers <code>.env</code> en clair dans les dépôts, vérifie les permissions (<code>0600</code>) et le suivi Git, sans jamais journaliser la valeur des secrets. Il recommande ensuite <code>SOPS + age</code> ou <code>dotenvx</code>.</p>
+          </details>
+          <details class="check">
+            <summary><span class="check-mark" aria-hidden="true"></span><span class="check-q">Quels scanners spécialisés agents IA Vision peut-il activer en option ?</span></summary>
+            <p class="check-a">Sur confirmation explicite <code>[y/N]</code>, Vision propose d'intégrer SkillSpector (revue de skills d'agents IA) et Snyk Agent Scan (configurations MCP et agents IA), en plus de Gitleaks, OSV-Scanner, Semgrep, Hadolint et Trivy pour le volet AppSec.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="guide-section">
+      <div class="container">
+        <p class="section-index">06 // CONTINUER</p>
+        <h2 class="section-title">Guides liés</h2>
+        <div class="guide-grid reveal">
+          <a href="../ports-exposes-linux/" class="guide-card">
+            <span class="guide-card-idx">RÉSEAU</span>
+            <h3 class="guide-card-title">Détecter les ports exposés sur un serveur Linux en 2 minutes</h3>
+            <p class="guide-card-desc">Sockets, contournements UFW Docker et exposition réseau locale.</p>
+            <div class="guide-card-foot"><span>GUIDE PRATIQUE</span><span class="guide-card-cta">LIRE -&gt;</span></div>
+          </a>
+          <a href="../vision-vs-nmap-lynis-ss/" class="guide-card">
+            <span class="guide-card-idx">COMPARATIF</span>
+            <h3 class="guide-card-title">Vision vs nmap, Lynis et ss</h3>
+            <p class="guide-card-desc">Comparatif technique honnête sur les OS, les dépendances et les angles morts couverts.</p>
+            <div class="guide-card-foot"><span>TABLEAU FACTUEL</span><span class="guide-card-cta">LIRE -&gt;</span></div>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer">
+      <span class="footer-brand">VISION v0.5.0 / LICENCE MIT / DILEZO &amp; OZELID</span>
+      <nav class="footer-links" aria-label="Liens de documentation">
+        <a href="../../index.html">Accueil</a>
+        <a href="../">Guides</a>
+        <a href="../ports-exposes-linux/">Ports exposés Linux</a>
+        <a href="../checklist-securite-serveur/">Checklist serveur</a>
+        <a href="../vision-vs-nmap-lynis-ss/">Vision vs nmap/Lynis/ss</a>
+        <a href="https://github.com/dilezo/vision" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="../../fx.js" defer></script>
+  <script src="../guide.js" defer></script>
+</body>
+</html>

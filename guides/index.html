@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guides techniques &amp; comparatifs sécurité serveur | Vision</title>
+  <meta name="description" content="Guides pratiques en lecture seule pour sécuriser un serveur Linux/Windows, détecter les ports exposés, auditer Ollama/MCP/.env et comparer Vision à nmap, Lynis et ss.">
+  <meta name="theme-color" content="#000000">
+  <link rel="canonical" href="https://dilezo.github.io/vision-site/guides/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vision">
+  <meta property="og:title" content="Guides techniques &amp; comparatifs sécurité serveur | Vision">
+  <meta property="og:description" content="Guides pratiques pour détecter les ports exposés, préparer une mise en prod, auditer les outils IA locaux (Ollama, MCP, SKILL.md, .env) et comparer Vision à nmap, Lynis et ss.">
+  <meta property="og:url" content="https://dilezo.github.io/vision-site/guides/">
+  <meta property="og:image" content="https://dilezo.github.io/vision-site/assets/dashboard.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Guides techniques &amp; comparatifs sécurité serveur | Vision">
+  <meta name="twitter:description" content="Quatre guides factuels et commandes prêtes à copier pour auditer votre serveur et vos outils IA avec Vision v0.5.0.">
+  <meta name="twitter:image" content="https://dilezo.github.io/vision-site/assets/dashboard.png">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23000000'/%3E%3Cpath d='M3 16 Q16 6 29 16 Q16 26 3 16 Z' fill='none' stroke='%23F0F0F0' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23E03616'/%3E%3Cpath d='M16 11.5 L17.3 16 L16 20.5 L14.7 16 Z' fill='%23000000'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&amp;family=Michroma&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "name": "Guides techniques & comparatifs sécurité serveur — Vision",
+        "url": "https://dilezo.github.io/vision-site/guides/",
+        "inLanguage": "fr",
+        "description": "Hub des guides pratiques et comparatifs techniques de Vision v0.5.0 : ports exposés Linux, checklist avant mise en production, sécurité des outils IA locaux (Ollama, MCP, SKILL.md, .env) et comparatif Vision vs nmap, Lynis et ss."
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Vision",
+            "item": "https://dilezo.github.io/vision-site/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Guides",
+            "item": "https://dilezo.github.io/vision-site/guides/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <canvas class="fx-bg" id="fx" aria-hidden="true"></canvas>
+  <header class="topbar" id="topbar">
+    <div class="progress-bar" id="progress-bar" aria-hidden="true"></div>
+    <div class="container topbar-inner">
+      <a href="../index.html" class="brand" aria-label="Vision accueil">
+        <svg class="brand-eye" viewBox="0 0 36 22" width="34" height="21" aria-hidden="true">
+          <path d="M3 9 C10 2.5, 26 2.5, 33 9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M2 12 Q18 1.5 34 12 Q18 22.5 2 12 Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+          <circle class="eye-iris" cx="18" cy="12" r="5.6"/>
+          <path class="eye-pupil" d="M18 7.2 L19.45 12 L18 16.8 L16.55 12 Z"/>
+        </svg>
+        <span class="brand-name">VISION</span>
+        <span class="brand-sep" aria-hidden="true"></span>
+        <span class="version-tag">v0.5.0</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navigation principale">
+        <a href="../index.html">ACCUEIL</a>
+        <a href="./">GUIDES</a>
+        <a href="vision-vs-nmap-lynis-ss/">COMPARATIF</a>
+        <a href="checklist-securite-serveur/">CHECKLIST</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <a href="https://github.com/dilezo/vision" target="_blank" rel="noopener noreferrer" class="btn-line">GITHUB</a>
+      </div>
+    </div>
+    <div class="ascii-rule" aria-hidden="true"></div>
+  </header>
+
+  <main id="top">
+    <section class="guide-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Fil d'Ariane">
+          <a href="../index.html">VISION</a>
+          <span class="sep">/</span>
+          <span aria-current="page">GUIDES</span>
+        </nav>
+        <p class="kicker reveal-in">&gt; DOCUMENTATION PRATIQUE / LECTURE SEULE / LINUX, WINDOWS, MACOS</p>
+        <h1 class="hero-headline reveal-in">Guides techniques &amp; comparatifs sécurité serveur.</h1>
+        <p class="hero-sub reveal-in">Une page par intention technique précise. Chaque guide suit le format réponse directe, preuve vérifiable et commande Vision exacte à copier-coller — sans donnée envoyée hors de votre machine.</p>
+
+        <div class="answer-box reveal-in">
+          <span class="answer-label">[ EN BREF ]</span>
+          <p>Vision v0.5.0 est un outil d'audit local open source (licence MIT, Python 3 bibliothèque standard uniquement, zéro dépendance) qui exécute 15 modules en lecture seule sur Windows, Linux et macOS en moins d'une minute. Ces guides détaillent comment l'utiliser pour des cas concrets : ports exposés, mise en production, sécurité IA/MCP et comparaison honnête avec <code>nmap</code>, <code>Lynis</code> et <code>ss</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="guide-section">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <p class="section-index">01 // SOMMAIRE</p>
+            <h2 class="section-title">Quatre guides ciblés, prêts pour le terrain.</h2>
+          </div>
+          <p class="section-aside">Chaque contrôle s'appuie sur les 15 modules réels de Vision et cite les référentiels techniques correspondants (ANSSI, CIS Benchmarks, OWASP, MITRE ATT&amp;CK / D3FEND, CISA KEV).</p>
+        </div>
+
+        <div class="guide-grid reveal">
+          <a href="ports-exposes-linux/" class="guide-card">
+            <span class="guide-card-idx">GUIDE 01 // RÉSEAU &amp; DOCKER</span>
+            <h3 class="guide-card-title">Comment détecter les ports exposés sur un serveur Linux en 2 minutes</h3>
+            <p class="guide-card-desc">Au-delà de <code>ss -tulnp</code> : repérer les contournements UFW par Docker (<code>0.0.0.0</code>), les ports d'inférence IA (<code>11434</code>, <code>1234</code>, <code>8188</code>), les bases de données locales exposées et toute dérive via <code>--diff</code>.</p>
+            <div class="guide-card-foot">
+              <span>./network ./containers ./ai ./databases</span>
+              <span class="guide-card-cta">LIRE -&gt;</span>
+            </div>
+          </a>
+
+          <a href="checklist-securite-serveur/" class="guide-card">
+            <span class="guide-card-idx">GUIDE 02 // MISE EN PRODUCTION</span>
+            <h3 class="guide-card-title">Checklist de sécurité serveur avant mise en production (Linux &amp; Windows)</h3>
+            <p class="guide-card-desc">9 contrôles vérifiables en lecture seule avant déploiement : exposition réseau, PQC/TLS/SSH, profondeur AppArmor/SELinux et Defender ASR, secrets <code>.env</code>, CVE/KEV/CERT-FR, persistance et sauvegardes.</p>
+            <div class="guide-card-foot">
+              <span>15 MODULES / BASELINE SHA-256</span>
+              <span class="guide-card-cta">LIRE -&gt;</span>
+            </div>
+          </a>
+
+          <a href="securite-outils-ia-mcp/" class="guide-card">
+            <span class="guide-card-idx">GUIDE 03 // IA LOCALE &amp; APPSEC</span>
+            <h3 class="guide-card-title">Vérifier la sécurité de ses outils de dev et agents IA locaux</h3>
+            <p class="guide-card-desc">Auditer Ollama, LM Studio et ComfyUI, les fichiers JSON MCP (Cursor, Claude, Antigravity, Gemini), les règles <code>SKILL.md</code> piégées (Unicode caché, <code>curl | sh</code>) et les <code>.env</code> en clair sans jamais logger les secrets.</p>
+            <div class="guide-card-foot">
+              <span>./ai ./appsec / 21 OUTILS OPT-IN</span>
+              <span class="guide-card-cta">LIRE -&gt;</span>
+            </div>
+          </a>
+
+          <a href="vision-vs-nmap-lynis-ss/" class="guide-card">
+            <span class="guide-card-idx">GUIDE 04 // COMPARATIF TECHNIQUE</span>
+            <h3 class="guide-card-title">Vision vs nmap, Lynis et ss : comparatif technique honnête</h3>
+            <p class="guide-card-desc">Tableau factuel des périmètres, OS supportés et dépendances. Quand utiliser <code>nmap</code> (externe), <code>ss</code> (debug immédiat), <code>Lynis</code> (conformité Linux/macOS) ou Vision (audit local complet multi-OS avec <code>--diff</code>).</p>
+            <div class="guide-card-foot">
+              <span>LNX / WIN / MAC / ZÉRO DÉPENDANCE</span>
+              <span class="guide-card-cta">LIRE -&gt;</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="guide-section">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <p class="section-index">02 // LANCEMENT RAPIDE</p>
+            <h2 class="section-title">Exécuter les 15 contrôles en une commande.</h2>
+          </div>
+        </div>
+        <div class="term reveal">
+          <div class="term-head">
+            <span class="term-label">[ QUICKSTART ]</span>
+            <div class="os-tabs" role="tablist" aria-label="Choisir le système d'exploitation">
+              <button type="button" class="os-tab active" data-prompt="$ " data-cmd="git clone https://github.com/dilezo/vision.git && cd vision && sh launch.sh" role="tab" aria-selected="true">LINUX / MACOS</button>
+              <button type="button" class="os-tab" data-prompt="PS> " data-cmd="git clone https://github.com/dilezo/vision.git; cd vision; .\launch.ps1" role="tab" aria-selected="false">WINDOWS</button>
+            </div>
+          </div>
+          <div class="term-body">
+            <code class="cmd"><span class="cmd-prompt" data-cmd-prompt aria-hidden="true">$ </span><span data-cmd-text>git clone https://github.com/dilezo/vision.git &amp;&amp; cd vision &amp;&amp; sh launch.sh</span></code>
+            <button type="button" class="btn-line btn-sm" data-copy-btn>COPIER</button>
+          </div>
+          <p class="term-note">Vérifie Python 3 (propose l'installation via winget, apt, dnf, pacman ou brew), demande [y/N] avant d'installer tout scanner optionnel, puis génère un rapport HTML statique hors-ligne.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer">
+      <span class="footer-brand">VISION v0.5.0 / LICENCE MIT / DILEZO &amp; OZELID</span>
+      <nav class="footer-links" aria-label="Liens de documentation">
+        <a href="../index.html">Accueil</a>
+        <a href="ports-exposes-linux/">Ports exposés Linux</a>
+        <a href="checklist-securite-serveur/">Checklist serveur</a>
+        <a href="securite-outils-ia-mcp/">Sécurité IA &amp; MCP</a>
+        <a href="vision-vs-nmap-lynis-ss/">Vision vs nmap/Lynis/ss</a>
+        <a href="https://github.com/dilezo/vision" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="../fx.js" defer></script>
+  <script src="guide.js" defer></script>
+</body>
+</html>

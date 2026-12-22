@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checklist de sécurité serveur avant mise en production (Linux &amp; Windows) | Vision</title>
+  <meta name="description" content="Checklist en 9 contrôles vérifiables avant mise en production : réseau/Docker, PQC ML-KEM, AppArmor/SELinux et Defender ASR, .env, CVE/KEV/CERT-FR, IA/MCP, BDD, persistance et sauvegardes.">
+  <meta name="theme-color" content="#000000">
+  <link rel="canonical" href="https://dilezo.github.io/vision-site/guides/checklist-securite-serveur/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vision">
+  <meta property="og:title" content="Checklist de sécurité serveur avant mise en production (Linux &amp; Windows)">
+  <meta property="og:description" content="9 contrôles concrets en lecture seule avant déploiement avec les commandes exactes Vision v0.5.0.">
+  <meta property="og:url" content="https://dilezo.github.io/vision-site/guides/checklist-securite-serveur/">
+  <meta property="og:image" content="https://dilezo.github.io/vision-site/assets/dashboard.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Checklist de sécurité serveur avant mise en production">
+  <meta name="twitter:description" content="9 points vérifiables sur Linux &amp; Windows avec Vision v0.5.0 (ANSSI, CIS, OWASP, MITRE, CISA KEV).">
+  <meta name="twitter:image" content="https://dilezo.github.io/vision-site/assets/dashboard.png">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23000000'/%3E%3Cpath d='M3 16 Q16 6 29 16 Q16 26 3 16 Z' fill='none' stroke='%23F0F0F0' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23E03616'/%3E%3Cpath d='M16 11.5 L17.3 16 L16 20.5 L14.7 16 Z' fill='%23000000'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&amp;family=Michroma&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "HowTo",
+        "name": "Checklist de sécurité serveur avant mise en production (Linux & Windows)",
+        "description": "9 contrôles vérifiables en lecture seule couvrant les 15 modules de Vision v0.5.0 avant toute mise en production.",
+        "inLanguage": "fr",
+        "totalTime": "PT2M",
+        "tool": [
+          { "@type": "HowToTool", "name": "Vision v0.5.0 (Python 3)" }
+        ],
+        "step": [
+          { "@type": "HowToStep", "name": "Contrôler le réseau, le pare-feu et Docker", "text": "Vérifier les ports en écoute, la précédence Block/Allow et les contournements UFW par Docker sur 0.0.0.0 via les modules network et containers." },
+          { "@type": "HowToStep", "name": "Vérifier le chiffrement TLS/SSH et post-quantique", "text": "Classifier OpenSSH et TLS 1.3 (CLASSICAL, HYBRID, HYBRID ENFORCED X25519MLKEM768 / sntrup761), repérer les clés privées non chiffrées et les Root CAs inattendues via crypto." },
+          { "@type": "HowToStep", "name": "Contrôler le durcissement réel MAC/ASR", "text": "Vérifier les daemons unconfined AppArmor/SELinux (/proc/<pid>/attr/current, ps -eZ) sous Linux et les règles Defender ASR par GUID sous Windows via hardening." },
+          { "@type": "HowToStep", "name": "Auditer les secrets .env, SCA et SAST", "text": "Repérer les .env en clair (sans logger les secrets), les permissions 0600 et le suivi Git via appsec, avec scanners opt-in OSV-Scanner, Trivy, Gitleaks, Hadolint et Semgrep." },
+          { "@type": "HowToStep", "name": "Corréler les vulnérabilités CVE, CISA KEV et CERT-FR", "text": "Exécuter le module cve (Trivy opt-in + corrélation CISA KEV et ANSSI CERT-FR)." },
+          { "@type": "HowToStep", "name": "Vérifier les outils IA locaux et MCP", "text": "Contrôler les ports 11434, 1234, 8188, les JSON MCP et les SKILL.md via ai." },
+          { "@type": "HowToStep", "name": "Inventaire des bases de données locales", "text": "Vérifier les versions EOL et l'exposition 0.0.0.0 de Postgres, MySQL/MariaDB, Redis, MongoDB et SQL Server via databases." },
+          { "@type": "HowToStep", "name": "Créer une baseline SHA-256 de persistance", "text": "Exécuter python vision.py --format all --diff pour contrôler les Run keys, services, WMI, crons, journaux 24h et règles Sigma JSON hors-ligne." },
+          { "@type": "HowToStep", "name": "Vérifier les mises à jour et sauvegardes", "text": "Contrôler les correctifs OS, le firmware LVFS (fwupdmgr), l'état SMART/RAID et la fraîcheur des snapshots Restic/BorgBackup via updates, backups, system et storage." }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Comment vérifier rapidement une checklist de sécurité serveur sans installer d'agent ?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Vision s'exécute en une seule commande en Python 3 pur (zéro dépendance obligatoire), lit l'état du système en lecture seule et produit un rapport HTML statique hors-ligne séparant les alertes actionnables (avec commandes de remédiation) de la visibilité continue (baselines SHA-256)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Que signifie la classification post-quantique CLASSICAL / HYBRID / HYBRID ENFORCED ?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Le module crypto de Vision évalue si vos cibles OpenSSH client/serveur et TLS 1.3 négocient encore uniquement des algorithmes classiques ou déjà un échange de clés hybride post-quantique (X25519MLKEM768 / sntrup761), afin de réduire le risque de capture aujourd'hui et déchiffrement ultérieur."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Pourquoi vérifier les daemons AppArmor/SELinux même si le module est activé ?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Un statut global activé ne garantit pas que les services exposés sont confinés. Vision lit /proc/<pid>/attr/current et ps -eZ sous Linux pour repérer nginx, sshd, postgres ou redis fonctionnant en mode unconfined malgré AppArmor/SELinux actif."
+            }
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Vision", "item": "https://dilezo.github.io/vision-site/" },
+          { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://dilezo.github.io/vision-site/guides/" },
+          { "@type": "ListItem", "position": 3, "name": "Checklist sécurité serveur", "item": "https://dilezo.github.io/vision-site/guides/checklist-securite-serveur/" }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <canvas class="fx-bg" id="fx" aria-hidden="true"></canvas>
+  <header class="topbar" id="topbar">
+    <div class="progress-bar" id="progress-bar" aria-hidden="true"></div>
+    <div class="container topbar-inner">
+      <a href="../../index.html" class="brand" aria-label="Vision accueil">
+        <svg class="brand-eye" viewBox="0 0 36 22" width="34" height="21" aria-hidden="true">
+          <path d="M3 9 C10 2.5, 26 2.5, 33 9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M2 12 Q18 1.5 34 12 Q18 22.5 2 12 Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+          <circle class="eye-iris" cx="18" cy="12" r="5.6"/>
+          <path class="eye-pupil" d="M18 7.2 L19.45 12 L18 16.8 L16.55 12 Z"/>
+        </svg>
+        <span class="brand-name">VISION</span>
+        <span class="brand-sep" aria-hidden="true"></span>
+        <span class="version-tag">v0.5.0</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navigation principale">
+        <a href="../../index.html">ACCUEIL</a>
+        <a href="../">GUIDES</a>
+        <a href="../vision-vs-nmap-lynis-ss/">COMPARATIF</a>
+        <a href="./">CHECKLIST</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <a href="https://github.com/dilezo/vision" target="_blank" rel="noopener noreferrer" class="btn-line">GITHUB</a>
+      </div>
+    </div>
+    <div class="ascii-rule" aria-hidden="true"></div>
+  </header>
+
+  <main id="top">
+    <section class="guide-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Fil d'Ariane">
+          <a href="../../index.html">VISION</a>
+          <span class="sep">/</span>
+          <a href="../">GUIDES</a>
+          <span class="sep">/</span>
+          <span aria-current="page">CHECKLIST SÉCURITÉ SERVEUR</span>
+        </nav>
+        <p class="kicker reveal-in">&gt; PRÉ-PRODUCTION / 9 CONTRÔLES VÉRIFIABLES / LINUX, WINDOWS, MACOS</p>
+        <h1 class="hero-headline reveal-in">Checklist de sécurité serveur avant mise en production.</h1>
+        <p class="hero-sub reveal-in">Les 9 vérifications essentielles à passer en lecture seule avant d'exposer une machine, alignées avec le guide d'audit en 9 domaines inclus dans Vision (<code>docs/SMB_AUDIT_GUIDE.md</code>).</p>
+        <div class="guide-meta reveal-in">
+          <span>15 MODULES</span>
+          <span>BASELINE SHA-256</span>
+          <span>MITRE ATT&amp;CK / D3FEND</span>
+        </div>
+
+        <div class="answer-box reveal-in">
+          <span class="answer-label">[ RÉPONSE DIRECTE ]</span>
+          <p>Avant toute mise en production, un audit serveur en lecture seule doit couvrir l'exposition réseau et Docker, le chiffrement TLS/SSH (y compris hybride post-quantique), la profondeur réelle MAC/ASR, les secrets <code>.env</code>, les CVE/KEV, les outils IA/MCP, les bases de données, la persistance et la fraîcheur des sauvegardes. Vision exécute ces contrôles en moins d'une minute avec une baseline SHA-256 pour tracer toute dérive ultérieure.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="guide-section">
+      <div class="container">
+        <p class="section-index">01 // LES 9 CONTRÔLES</p>
+        <h2 class="section-title">Tableau de vérification pré-production</h2>
+        <div class="modules reveal">
+          <div class="mod-row"><span class="mod-idx">01</span><span class="mod-id">network</span><span class="mod-title">Réseau, pare-feu &amp; Docker</span><span class="mod-desc">Sockets TCP/UDP, précédence Block/Allow, flux sortants, contournements UFW Docker (<code>0.0.0.0</code>), <code>--privileged</code>, <code>docker.sock</code>, seccomp.</span><span class="mod-os">./containers</span></div>
+          <div class="mod-row"><span class="mod-idx">02</span><span class="mod-id">crypto</span><span class="mod-title">TLS 1.3, OpenSSH &amp; PQC</span><span class="mod-desc">Classification <code>CLASSICAL</code> / <code>HYBRID</code> / <code>HYBRID ENFORCED</code> (<code>X25519MLKEM768</code> / <code>sntrup761</code>), clés privées <code>~/.ssh</code> ou PEM non chiffrées, Schannel / <code>crypto-policies</code>, Root CAs Windows.</span><span class="mod-os">LNX / WIN / MAC</span></div>
+          <div class="mod-row"><span class="mod-idx">03</span><span class="mod-id">hardening</span><span class="mod-title">Profondeur MAC / EDR réelle</span><span class="mod-desc">Secure Boot, TPM, chiffrement disque ; Linux <code>/proc/&lt;pid&gt;/attr/current</code> &amp; <code>ps -eZ</code> (daemons <code>unconfined</code>) ; Windows Defender ASR règle par règle par GUID, Exploit Protection, WDAC, <code>auditpol</code>, SMB/LLMNR/NTLM.</span><span class="mod-os">LNX / WIN / MAC</span></div>
+          <div class="mod-row"><span class="mod-idx">04</span><span class="mod-id">appsec</span><span class="mod-title">Secrets .env, SCA &amp; SAST</span><span class="mod-desc">Audit natif des <code>.env</code> en clair (permissions <code>0600</code>, suivi Git, recommandation <code>SOPS + age</code> / <code>dotenvx</code>) sans logger les secrets, plus OSV-Scanner, Trivy, Gitleaks, Hadolint, Semgrep en opt-in.</span><span class="mod-os">LNX / WIN / MAC</span></div>
+          <div class="mod-row"><span class="mod-idx">05</span><span class="mod-id">cve</span><span class="mod-title">CVE, CISA KEV &amp; CERT-FR</span><span class="mod-desc">Scans de vulnérabilités Trivy (conteneurs &amp; rootfs) avec cible exacte Compose/projet et corrélation opt-in CISA KEV &amp; ANSSI CERT-FR.</span><span class="mod-os">OPT-IN</span></div>
+          <div class="mod-row"><span class="mod-idx">06</span><span class="mod-id">ai</span><span class="mod-title">Outils IA locaux, MCP &amp; skills</span><span class="mod-desc">Ports d'inférence <code>11434</code>, <code>1234</code>, <code>8188</code> sur <code>0.0.0.0</code>, tokens en dur dans les JSON MCP (Cursor, Claude, Antigravity, Gemini), scan des <code>SKILL.md</code>.</span><span class="mod-os">LNX / WIN / MAC</span></div>
+          <div class="mod-row"><span class="mod-idx">07</span><span class="mod-id">databases</span><span class="mod-title">Bases de données locales</span><span class="mod-desc">Inventaire sans identifiants de Postgres, MySQL/MariaDB, Redis, MongoDB et SQL Server : versions EOL, liaisons <code>0.0.0.0</code> et configurations faibles.</span><span class="mod-os">LNX / WIN / MAC</span></div>
+          <div class="mod-row"><span class="mod-idx">08</span><span class="mod-id">persistence</span><span class="mod-title">Persistance &amp; runtime 24h</span><span class="mod-desc">Baselines SHA-256 (Run keys, services, WMI <code>root\subscription</code>, crons, <code>authorized_keys</code>, extensions), journaux critiques 24h, détection WFP/EDRSilencer et règles Sigma JSON hors-ligne.</span><span class="mod-os">./runtime</span></div>
+          <div class="mod-row"><span class="mod-idx">09</span><span class="mod-id">backups</span><span class="mod-title">Mises à jour, disque &amp; sauvegardes</span><span class="mod-desc">Correctifs OS en attente, firmware LVFS (<code>fwupdmgr</code>), fin de vie OS/Python, NTP, SMART/RAID, OOM Killer 24h et fraîcheur des snapshots Restic / BorgBackup.</span><span class="mod-os">./updates ./storage</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="guide-section">
+      <div class="container">
+        <p class="section-index">02 // EXÉCUTER LA CHECKLIST</p>
+        <h2 class="section-title">Lancer l'audit complet et figer la baseline avant prod</h2>
+        <div class="guide-prose reveal">
+          <p>En premier passage, utilisez <code>launch.sh</code> (Linux/macOS) ou <code>launch.ps1</code> (Windows) pour obtenir le rapport HTML statique qui sépare <strong>Action Required</strong> (avec les commandes exactes de correction) et <strong>Visibility</strong> (empreintes SHA-256 et tags MITRE ATT&amp;CK / D3FEND).</p>
+          <p>Une fois les alertes corrigées, relancez <code>python vision.py --format all --diff</code> en mode non interactif pour enregistrer la baseline et vérifier qu'aucune dérive n'apparaît après déploiement.</p>
+        </div>
+        <div class="term reveal">
+          <div class="term-head">
+            <span class="term-label">[ QUICKSTART PRÉ-PROD ]</span>
+            <div class="os-tabs" role="tablist" aria-label="Choisir le système d'exploitation">
+              <button type="button" class="os-tab active" data-prompt="$ " data-cmd="git clone https://github.com/dilezo/vision.git && cd vision && sh launch.sh" role="tab" aria-selected="true">LINUX / MACOS</button>
+              <button type="button" class="os-tab" data-prompt="PS> " data-cmd="git clone https://github.com/dilezo/vision.git; cd vision; .\launch.ps1" role="tab" aria-selected="false">WINDOWS</button>
+              <button type="button" class="os-tab" data-prompt="$ " data-cmd="python vision.py --format all --diff" role="tab" aria-selected="false">CI / --DIFF</button>
+            </div>
+          </div>
+          <div class="term-body">
+            <code class="cmd"><span class="cmd-prompt" data-cmd-prompt aria-hidden="true">$ </span><span data-cmd-text>git clone https://github.com/dilezo/vision.git &amp;&amp; cd vision &amp;&amp; sh launch.sh</span></code>
+            <button type="button" class="btn-line btn-sm" data-copy-btn>COPIER</button>
+          </div>
+        </div>
+
+        <ul class="ref-list reveal" aria-label="Référentiels cités">
+          <li><span class="ref-badge">ANSSI — Guide d'hygiène informatique &amp; CERT-FR</span></li>
+          <li><span class="ref-badge">CIS Benchmarks (Linux &amp; Windows)</span></li>
+          <li><span class="ref-badge">OWASP</span></li>
+          <li><span class="ref-badge">MITRE ATT&amp;CK / D3FEND</span></li>
+          <li><span class="ref-badge">CISA KEV</span></li>
+          <li><span class="ref-badge">NIST FIPS 203 (ML-KEM)</span></li>
+          <li><a href="https://github.com/dilezo/vision/blob/main/docs/SMB_AUDIT_GUIDE.md" target="_blank" rel="noopener noreferrer" class="ref-badge">docs/SMB_AUDIT_GUIDE.md -&gt;</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="guide-section">
+      <div class="container">
+        <p class="section-index">03 // FOCUS CRYPTO &amp; DURCISSEMENT</p>
+        <h2 class="section-title">Cibler un contrôle précis après correction</h2>
+        <div class="guide-prose reveal">
+          <p>Pour valider une correction précise sans relancer tout l'audit, ciblez le module concerné avec <code>--check</code> :</p>
+        </div>
+        <div class="cmd-list reveal">
+          <div class="cmd-item"><span class="cmd-prompt">$ </span>python vision.py --check crypto --info</div>
+          <div class="cmd-item"><span class="cmd-prompt">$ </span>python vision.py --check hardening --info</div>
+          <div class="cmd-item"><span class="cmd-prompt">$ </span>python vision.py --check appsec --info</div>
+          <div class="cmd-item"><span class="cmd-prompt">$ </span>python vision.py --check persistence --info</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="guide-section">
+      <div class="container">
+        <p class="section-index">04 // QUESTIONS FRÉQUENTES</p>
+        <h2 class="section-title">FAQ — Checklist sécurité serveur</h2>
+        <div class="checks reveal">
+          <details class="check" open>
+            <summary><span class="check-mark" aria-hidden="true"></span><span class="check-q">Comment vérifier rapidement une checklist de sécurité serveur sans installer d'agent ?</span></summary>
+            <p class="check-a">Vision s'exécute en une seule commande en Python 3 pur (zéro dépendance obligatoire), lit l'état du système en lecture seule et produit un rapport HTML statique hors-ligne séparant les alertes actionnables (avec commandes de remédiation) de la visibilité continue (baselines SHA-256).</p>
+          </details>
+          <details class="check">
+            <summary><span class="check-mark" aria-hidden="true"></span><span class="check-q">Que signifie la classification post-quantique CLASSICAL / HYBRID / HYBRID ENFORCED ?</span></summary>
+            <p class="check-a">Le module <code>crypto</code> de Vision évalue si vos cibles OpenSSH client/serveur et TLS 1.3 négocient encore uniquement des algorithmes classiques ou déjà un échange de clés hybride post-quantique (<code>X25519MLKEM768</code> / <code>sntrup761</code>), afin de réduire le risque de capture aujourd'hui et déchiffrement ultérieur.</p>
+          </details>
+          <details class="check">
+            <summary><span class="check-mark" aria-hidden="true"></span><span class="check-q">Pourquoi vérifier les daemons AppArmor/SELinux même si le module est activé ?</span></summary>
+            <p class="check-a">Un statut global activé ne garantit pas que les services exposés sont confinés. Vision lit <code>/proc/&lt;pid&gt;/attr/current</code> et <code>ps -eZ</code> sous Linux pour repérer <code>nginx</code>, <code>sshd</code>, <code>postgres</code> ou <code>redis</code> fonctionnant en mode <code>unconfined</code> malgré AppArmor/SELinux actif.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="guide-section">
+      <div class="container">
+        <p class="section-index">05 // CONTINUER</p>
+        <h2 class="section-title">Guides liés</h2>
+        <div class="guide-grid reveal">
+          <a href="../ports-exposes-linux/" class="guide-card">
+            <span class="guide-card-idx">RÉSEAU</span>
+            <h3 class="guide-card-title">Détecter les ports exposés sur un serveur Linux en 2 minutes</h3>
+            <p class="guide-card-desc">Sockets, contournements UFW Docker, ports IA locaux et suivi <code>--diff</code>.</p>
+            <div class="guide-card-foot"><span>GUIDE PRATIQUE</span><span class="guide-card-cta">LIRE -&gt;</span></div>
+          </a>
+          <a href="../securite-outils-ia-mcp/" class="guide-card">
+            <span class="guide-card-idx">IA &amp; APPSEC</span>
+            <h3 class="guide-card-title">Vérifier la sécurité de ses outils IA locaux &amp; MCP</h3>
+            <p class="guide-card-desc">Auditer Ollama, LM Studio, ComfyUI, JSON MCP, <code>SKILL.md</code> et fichiers <code>.env</code>.</p>
+            <div class="guide-card-foot"><span>GUIDE PRATIQUE</span><span class="guide-card-cta">LIRE -&gt;</span></div>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer">
+      <span class="footer-brand">VISION v0.5.0 / LICENCE MIT / DILEZO &amp; OZELID</span>
+      <nav class="footer-links" aria-label="Liens de documentation">
+        <a href="../../index.html">Accueil</a>
+        <a href="../">Guides</a>
+        <a href="../ports-exposes-linux/">Ports exposés Linux</a>
+        <a href="../securite-outils-ia-mcp/">Sécurité IA &amp; MCP</a>
+        <a href="../vision-vs-nmap-lynis-ss/">Vision vs nmap/Lynis/ss</a>
+        <a href="https://github.com/dilezo/vision" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="../../fx.js" defer></script>
+  <script src="../guide.js" defer></script>
+</body>
+</html>

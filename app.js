@@ -6,6 +6,7 @@
       "nav.questions": "BLIND SPOTS",
       "nav.report": "THE REPORT",
       "nav.modules": "15 MODULES",
+      "nav.guides": "GUIDES",
       "nav.github": "GITHUB",
       "hero.kicker": "> FREE AND OPEN SOURCE / NOTHING LEAVES YOUR MACHINE / LINUX, WINDOWS, MACOS",
       "hero.headline":
@@ -80,11 +81,13 @@
       "footer.left": "VISION v0.5.0 / MIT LICENSE / DILEZO & OZELID",
       "footer.cmds": "Commands reference",
       "footer.smb": "SME audit guide",
+      "footer.guides": "Guides & comparisons",
     },
     fr: {
       "nav.questions": "ANGLES MORTS",
       "nav.report": "LE RAPPORT",
       "nav.modules": "15 MODULES",
+      "nav.guides": "GUIDES",
       "nav.github": "GITHUB",
       "hero.kicker": "> GRATUIT ET OPEN SOURCE / RIEN NE QUITTE TA MACHINE / LINUX, WINDOWS, MACOS",
       "hero.headline":
@@ -159,6 +162,7 @@
       "footer.left": "VISION v0.5.0 / LICENCE MIT / DILEZO & OZELID",
       "footer.cmds": "Référence des commandes",
       "footer.smb": "Guide d'audit pour les équipes",
+      "footer.guides": "Guides & comparatifs",
     },
   };
 

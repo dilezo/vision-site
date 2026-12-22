@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comment détecter les ports exposés sur un serveur Linux en 2 minutes | Vision</title>
+  <meta name="description" content="Détectez les ports exposés sur Linux au-delà de ss -tulnp : contournements UFW par Docker (0.0.0.0), Ollama/LM Studio/ComfyUI, bases de données et dérive via --diff.">
+  <meta name="theme-color" content="#000000">
+  <link rel="canonical" href="https://dilezo.github.io/vision-site/guides/ports-exposes-linux/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vision">
+  <meta property="og:title" content="Comment détecter les ports exposés sur un serveur Linux en 2 minutes">
+  <meta property="og:description" content="Au-delà de ss -tulnp : contournements UFW par Docker, ports IA locaux (11434, 1234, 8188), bases de données exposées et suivi de dérive SHA-256.">
+  <meta property="og:url" content="https://dilezo.github.io/vision-site/guides/ports-exposes-linux/">
+  <meta property="og:image" content="https://dilezo.github.io/vision-site/assets/dashboard.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Comment détecter les ports exposés sur un serveur Linux en 2 minutes">
+  <meta name="twitter:description" content="Méthode en lecture seule avec Vision : network, containers, ai, databases et --diff.">
+  <meta name="twitter:image" content="https://dilezo.github.io/vision-site/assets/dashboard.png">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23000000'/%3E%3Cpath d='M3 16 Q16 6 29 16 Q16 26 3 16 Z' fill='none' stroke='%23F0F0F0' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23E03616'/%3E%3Cpath d='M16 11.5 L17.3 16 L16 20.5 L14.7 16 Z' fill='%23000000'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&amp;family=Michroma&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "HowTo",
+        "name": "Comment détecter les ports exposés sur un serveur Linux en 2 minutes",
+        "description": "Audit en lecture seule des sockets TCP/UDP, des contournements UFW par Docker sur 0.0.0.0, des ports d'inférence IA et des bases de données exposées avec Vision.",
+        "inLanguage": "fr",
+        "totalTime": "PT2M",
+        "tool": [
+          { "@type": "HowToTool", "name": "Vision v0.5.0 (Python 3)" }
+        ],
+        "step": [
+          {
+            "@type": "HowToStep",
+            "name": "Auditer les sockets TCP/UDP et la précédence pare-feu",
+            "text": "Exécutez python vision.py --check network --info pour lister les ports en écoute, la priorité Block/Allow du pare-feu, les flux sortants suspects et les tunnels VPN."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Vérifier les contournements UFW causés par Docker",
+            "text": "Exécutez python vision.py --check containers --info pour détecter les conteneurs publiés sur 0.0.0.0, --privileged, les montages docker.sock et seccomp unconfined."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Repérer les ports IA locaux et bases de données exposés",
+            "text": "Exécutez python vision.py --check ai --info puis python vision.py --check databases --info pour détecter Ollama (11434), LM Studio (1234), ComfyUI (8188) et les moteurs BDD liés à 0.0.0.0."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Comparer les ouvertures de ports dans le temps avec --diff",
+            "text": "Exécutez python vision.py --format all --diff pour calculer une baseline SHA-256 déterministe et signaler immédiatement tout nouveau socket."
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Pourquoi ss -tulnp ne suffit-il pas pour vérifier les ports exposés sur Linux ?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "ss -tulnp liste uniquement les sockets en écoute à un instant donné. Il n'analyse pas la précédence Block/Allow du pare-feu, ne corrèle pas les contournements UFW provoqués par Docker sur 0.0.0.0, n'identifie pas les risques propres aux ports d'inférence IA (11434, 1234, 8188) et ne conserve pas de baseline SHA-256 pour détecter un nouveau port ouvert depuis le dernier audit."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Comment Docker peut-il exposer un port malgré UFW actif ?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Lorsqu'un conteneur publie un port sur 0.0.0.0, les règles iptables/nftables ajoutées par Docker peuvent contourner le filtrage UFW classique. Le module containers de Vision repère ces expositions 0.0.0.0 ainsi que les conteneurs --privileged, les montages docker.sock, les CapAdd risqués et les profils seccomp unconfined."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Faut-il installer des dépendances ou envoyer des données sur Internet pour lancer cet audit ?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Non. Vision est écrit en Python 3 pur (bibliothèque standard uniquement, zéro dépendance obligatoire), fonctionne en lecture seule hors-ligne et aucune donnée ne quitte le serveur."
+            }
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Vision", "item": "https://dilezo.github.io/vision-site/" },
+          { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://dilezo.github.io/vision-site/guides/" },
+          { "@type": "ListItem", "position": 3, "name": "Ports exposés Linux", "item": "https://dilezo.github.io/vision-site/guides/ports-exposes-linux/" }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <canvas class="fx-bg" id="fx" aria-hidden="true"></canvas>
+  <header class="topbar" id="topbar">
+    <div class="progress-bar" id="progress-bar" aria-hidden="true"></div>
+    <div class="container topbar-inner">
+      <a href="../../index.html" class="brand" aria-label="Vision accueil">
+        <svg class="brand-eye" viewBox="0 0 36 22" width="34" height="21" aria-hidden="true">
+          <path d="M3 9 C10 2.5, 26 2.5, 33 9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M2 12 Q18 1.5 34 12 Q18 22.5 2 12 Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+          <circle class="eye-iris" cx="18" cy="12" r="5.6"/>
+          <path class="eye-pupil" d="M18 7.2 L19.45 12 L18 16.8 L16.55 12 Z"/>
+        </svg>
+        <span class="brand-name">VISION</span>
+        <span class="brand-sep" aria-hidden="true"></span>
+        <span class="version-tag">v0.5.0</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navigation principale">
+        <a href="../../index.html">ACCUEIL</a>
+        <a href="../">GUIDES</a>
+        <a href="../vision-vs-nmap-lynis-ss/">COMPARATIF</a>
+        <a href="../checklist-securite-serveur/">CHECKLIST</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <a href="https://github.com/dilezo/vision" target="_blank" rel="noopener noreferrer" class="btn-line">GITHUB</a>
+      </div>
+    </div>
+    <div class="ascii-rule" aria-hidden="true"></div>
+  </header>
+
+  <main id="top">
+    <section class="guide-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Fil d'Ariane">
+          <a href="../../index.html">VISION</a>
+          <span class="sep">/</span>
+          <a href="../">GUIDES</a>
+          <span class="sep">/</span>
+          <span aria-current="page">PORTS EXPOSÉS LINUX</span>
+        </nav>
+        <p class="kicker reveal-in">&gt; GUIDE RÉSEAU / LECTURE SEULE / LINUX (COMPATIBLE WINDOWS &amp; MACOS)</p>
+        <h1 class="hero-headline reveal-in">Comment détecter les ports exposés sur un serveur Linux en 2 minutes.</h1>
+        <p class="hero-sub reveal-in">Identifier les services réellement accessibles depuis le réseau, y compris les contournements UFW créés par Docker, les ports d'inférence IA et les bases de données liées à <code>0.0.0.0</code>.</p>
+        <div class="guide-meta reveal-in">
+          <span>MOD : network, containers, ai, databases</span>
+          <span>EXÉCUTION : &lt; 1 MIN</span>
+          <span>VISION v0.5.0</span>
+        </div>
+
+        <div class="answer-box reveal-in">
+          <span class="answer-label">[ RÉPONSE DIRECTE ]</span>
+          <p><code>ss -tulnp</code> montre les sockets en écoute, mais rate les contournements UFW par Docker (<code>0.0.0.0</code>), les ports d'inférence IA locaux (<code>11434</code> Ollama, <code>1234</code> LM Studio, <code>8188</code> ComfyUI) et la précédence réelle Block/Allow du pare-feu. Vision vérifie l'ensemble en lecture seule en moins d'une minute, avec commandes de remédiation et suivi de dérive SHA-256 via <code>--diff</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="guide-section">
+      <div class="container">
+        <p class="section-index">01 // SOCKETS &amp; PARE-FEU</p>
+        <h2 class="section-title">Ports TCP/UDP en écoute et flux sortants</h2>
+        <div class="guide-prose reveal">
+          <p>Un port ouvert en <code>0.0.0.0</code> ou <code>[::]</code> n'a pas le même impact selon la précédence réelle des règles pare-feu (<code>nft</code>, <code>ufw</code>, <code>firewall-cmd</code>). Un audit fiable doit corréler l'interface d'écoute, le filtrage actif et les connexions sortantes.</p>
+          <h3>Ce que Vision vérifie</h3>
+          <ul>
+            <li>Ports TCP/UDP en écoute et sockets sortants suspects (shells inversés / ports C2).</li>
+            <li>Précédence Block/Allow du pare-feu local à l'aide des commandes natives Linux (<code>ss</code>, <code>ip</code>, <code>nft</code>, <code>ufw</code>, <code>firewall-cmd</code>).</li>
+            <li>Tunnels VPN actifs et hygiène Wi-Fi/Bluetooth lorsque présents.</li>
+          </ul>
+        </div>
+        <div class="term reveal">
+          <div class="term-head">
+            <span class="term-label">[ MODULE NETWORK ]</span>
+          </div>
+          <div class="term-body">
+            <code class="cmd"><span class="cmd-prompt" data-cmd-prompt aria-hidden="true">$ </span><span data-cmd-text>python vision.py --check network --info</span></code>
+            <button type="button" class="btn-line btn-sm" data-copy-btn>COPIER</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="guide-section">
+      <div class="container">
+        <p class="section-index">02 // DOCKER &amp; UFW</p>
+        <h2 class="section-title">Détecter les contournements UFW par Docker sur 0.0.0.0</h2>
+        <div class="guide-prose reveal">
+          <p>Sur Linux, activer <code>ufw</code> ne suffit pas à protéger un conteneur Docker qui publie un port sur <code>0.0.0.0</code> : Docker injecte ses propres règles réseau qui peuvent court-circuiter la politique par défaut du pare-feu.</p>
+          <h3>Ce que Vision vérifie</h3>
+          <ul>
+            <li>Expositions Docker sur <code>0.0.0.0</code> contournant UFW.</li>
+            <li>Conteneurs lancés avec <code>--privileged</code>, montages <code>docker.sock</code>, capacités <code>CapAdd</code> dangereuses, profils <code>seccomp</code> non confinés (<code>unconfined</code>) et exécution en <code>root</code>.</li>
+          </ul>
+        </div>
+        <div class="term reveal">
+          <div class="term-head">
+            <span class="term-label">[ MODULE CONTAINERS ]</span>
+          </div>
+          <div class="term-body">
+            <code class="cmd"><span class="cmd-prompt" data-cmd-prompt aria-hidden="true">$ </span><span data-cmd-text>python vision.py --check containers --info</span></code>
+            <button type="button" class="btn-line btn-sm" data-copy-btn>COPIER</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="guide-section">
+      <div class="container">
+        <p class="section-index">03 // IA LOCALE &amp; BASES DE DONNÉES</p>
+        <h2 class="section-title">Repérer les ports d'inférence IA et bases de données exposés</h2>
+        <div class="guide-prose reveal">
+          <p>Les services installés pour le développement ou l'IA locale écoutent fréquemment sans authentification par défaut. S'ils sont liés à toutes les interfaces (<code>0.0.0.0</code>), n'importe quel hôte du réseau local — voire Internet sur un VPS — peut les interroger.</p>
+          <h3>Cibles surveillées</h3>
+          <ul>
+            <li>Inférence IA locale : ports <code>11434</code> (Ollama), <code>1234</code> (LM Studio) et <code>8188</code> (ComfyUI) liés à toutes les interfaces.</li>
+            <li>Bases de données locales ou Docker (inventaire sans identifiants) : Postgres, MySQL/MariaDB, Redis, MongoDB, SQL Server (exposition <code>0.0.0.0</code>, versions EOL et configurations faibles).</li>
+          </ul>
+        </div>
+        <div class="term reveal">
+          <div class="term-head">
+            <span class="term-label">[ MODULES AI &amp; DATABASES ]</span>
+            <div class="os-tabs" role="tablist" aria-label="Choisir le module">
+              <button type="button" class="os-tab active" data-prompt="$ " data-cmd="python vision.py --check ai --info" role="tab" aria-selected="true">AI</button>
+              <button type="button" class="os-tab" data-prompt="$ " data-cmd="python vision.py --check databases --info" role="tab" aria-selected="false">DATABASES</button>
+            </div>
+          </div>
+          <div class="term-body">
+            <code class="cmd"><span class="cmd-prompt" data-cmd-prompt aria-hidden="true">$ </span><span data-cmd-text>python vision.py --check ai --info</span></code>
+            <button type="button" class="btn-line btn-sm" data-copy-btn>COPIER</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="guide-section">
+      <div class="container">
+        <p class="section-index">04 // DÉRIVE SHA-256</p>
+        <h2 class="section-title">Détecter toute nouvelle ouverture de port avec <code>--diff</code></h2>
+        <div class="guide-prose reveal">
+          <p>Un contrôle ponctuel donne une photo. Pour repérer qu'un nouveau service s'est mis à écouter depuis hier, Vision calcule des empreintes SHA-256 déterministes sur les sockets en écoute et sortants, les tunnels VPN, les services, les crons et <code>authorized_keys</code>.</p>
+          <p>L'option <code>--format all --diff</code> lance l'audit complet en mode non interactif, génère les rapports CLI + JSON + HTML hors-ligne et met en évidence les écarts depuis la baseline précédente.</p>
+        </div>
+        <div class="term reveal">
+          <div class="term-head">
+            <span class="term-label">[ AUDIT COMPLET + DIFF ]</span>
+            <div class="os-tabs" role="tablist" aria-label="Choisir la commande">
+              <button type="button" class="os-tab active" data-prompt="$ " data-cmd="python vision.py --format all --diff" role="tab" aria-selected="true">CLI / CI</button>
+              <button type="button" class="os-tab" data-prompt="$ " data-cmd="git clone https://github.com/dilezo/vision.git && cd vision && sh launch.sh" role="tab" aria-selected="false">1ER LANCEMENT</button>
+            </div>
+          </div>
+          <div class="term-body">
+            <code class="cmd"><span class="cmd-prompt" data-cmd-prompt aria-hidden="true">$ </span><span data-cmd-text>python vision.py --format all --diff</span></code>
+            <button type="button" class="btn-line btn-sm" data-copy-btn>COPIER</button>
+          </div>
+        </div>
+
+        <ul class="ref-list reveal" aria-label="Référentiels cités">
+          <li><span class="ref-badge">CIS Linux Benchmarks</span></li>
+          <li><span class="ref-badge">ANSSI — Administration sécurisée &amp; filtrage</span></li>
+          <li><span class="ref-badge">MITRE ATT&amp;CK T1046 / T1190</span></li>
+          <li><span class="ref-badge">MITRE D3FEND</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="guide-section">
+      <div class="container">
+        <p class="section-index">05 // QUESTIONS FRÉQUENTES</p>
+        <h2 class="section-title">FAQ — Ports exposés sous Linux</h2>
+        <div class="checks reveal">
+          <details class="check" open>
+            <summary><span class="check-mark" aria-hidden="true"></span><span class="check-q">Pourquoi <code>ss -tulnp</code> ne suffit-il pas pour vérifier les ports exposés sur Linux ?</span></summary>
+            <p class="check-a"><code>ss -tulnp</code> liste uniquement les sockets en écoute à un instant donné. Il n'analyse pas la précédence Block/Allow du pare-feu, ne corrèle pas les contournements UFW provoqués par Docker sur <code>0.0.0.0</code>, n'identifie pas les risques propres aux ports d'inférence IA (<code>11434</code>, <code>1234</code>, <code>8188</code>) et ne conserve pas de baseline SHA-256 pour détecter un nouveau port ouvert depuis le dernier audit.</p>
+          </details>
+          <details class="check">
+            <summary><span class="check-mark" aria-hidden="true"></span><span class="check-q">Comment Docker peut-il exposer un port malgré UFW actif ?</span></summary>
+            <p class="check-a">Lorsqu'un conteneur publie un port sur <code>0.0.0.0</code>, les règles iptables/nftables ajoutées par Docker peuvent contourner le filtrage UFW classique. Le module <code>containers</code> de Vision repère ces expositions <code>0.0.0.0</code> ainsi que les conteneurs <code>--privileged</code>, les montages <code>docker.sock</code>, les <code>CapAdd</code> risqués et les profils <code>seccomp</code> non confinés.</p>
+          </details>
+          <details class="check">
+            <summary><span class="check-mark" aria-hidden="true"></span><span class="check-q">Faut-il installer des dépendances ou envoyer des données sur Internet pour lancer cet audit ?</span></summary>
+            <p class="check-a">Non. Vision est écrit en Python 3 pur (bibliothèque standard uniquement, zéro dépendance obligatoire), fonctionne en lecture seule hors-ligne et aucune donnée ne quitte le serveur.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="guide-section">
+      <div class="container">
+        <p class="section-index">06 // CONTINUER</p>
+        <h2 class="section-title">Guides liés</h2>
+        <div class="guide-grid reveal">
+          <a href="../checklist-securite-serveur/" class="guide-card">
+            <span class="guide-card-idx">CHECKLIST</span>
+            <h3 class="guide-card-title">Checklist de sécurité serveur avant mise en production</h3>
+            <p class="guide-card-desc">Les 9 contrôles complets (réseau, PQC, AppArmor/SELinux, ASR, secrets, CVE, persistance, sauvegardes).</p>
+            <div class="guide-card-foot"><span>LINUX &amp; WINDOWS</span><span class="guide-card-cta">LIRE -&gt;</span></div>
+          </a>
+          <a href="../vision-vs-nmap-lynis-ss/" class="guide-card">
+            <span class="guide-card-idx">COMPARATIF</span>
+            <h3 class="guide-card-title">Vision vs nmap, Lynis et ss</h3>
+            <p class="guide-card-desc">Comparatif honnête des forces, limites et complémentarités de chaque outil.</p>
+            <div class="guide-card-foot"><span>TABLEAU FACTUEL</span><span class="guide-card-cta">LIRE -&gt;</span></div>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer">
+      <span class="footer-brand">VISION v0.5.0 / LICENCE MIT / DILEZO &amp; OZELID</span>
+      <nav class="footer-links" aria-label="Liens de documentation">
+        <a href="../../index.html">Accueil</a>
+        <a href="../">Guides</a>
+        <a href="../checklist-securite-serveur/">Checklist serveur</a>
+        <a href="../securite-outils-ia-mcp/">Sécurité IA &amp; MCP</a>
+        <a href="../vision-vs-nmap-lynis-ss/">Vision vs nmap/Lynis/ss</a>
+        <a href="https://github.com/dilezo/vision" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="../../fx.js" defer></script>
+  <script src="../guide.js" defer></script>
+</body>
+</html>

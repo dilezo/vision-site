@@ -6,6 +6,97 @@
   <title>Vision | Real Security Posture Check for Your PC &amp; Servers</title>
   <meta name="description" content="One command. 15 local security checks. Post-quantum crypto, AI/MCP exposure, plaintext .env, firewall rules, persistence, and an offline HTML report.">
   <meta name="theme-color" content="#000000">
+  <link rel="canonical" href="https://dilezo.github.io/vision-site/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vision">
+  <meta property="og:title" content="Vision | Real Security Posture Check for Your PC &amp; Servers">
+  <meta property="og:description" content="One command. 15 local read-only security checks. Post-quantum crypto, AI/MCP exposure, plaintext .env, firewall rules, persistence, and an offline HTML report.">
+  <meta property="og:url" content="https://dilezo.github.io/vision-site/">
+  <meta property="og:image" content="https://dilezo.github.io/vision-site/assets/dashboard.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Vision | Real Security Posture Check for Your PC &amp; Servers">
+  <meta name="twitter:description" content="One command. 15 local read-only security checks on Windows, Linux, and macOS. Free, open source, zero dependencies.">
+  <meta name="twitter:image" content="https://dilezo.github.io/vision-site/assets/dashboard.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "name": "Vision",
+        "url": "https://dilezo.github.io/vision-site/",
+        "description": "Free, open-source local security posture check for Windows, Linux, and macOS."
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "Vision",
+        "softwareVersion": "0.5.0",
+        "applicationCategory": "SecurityApplication",
+        "operatingSystem": "Windows, Linux, macOS",
+        "url": "https://dilezo.github.io/vision-site/",
+        "codeRepository": "https://github.com/dilezo/vision",
+        "license": "https://opensource.org/licenses/MIT",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "author": [
+          { "@type": "Person", "name": "Dilezo" },
+          { "@type": "Person", "name": "Ozelid" }
+        ],
+        "description": "One-command, read-only local security posture audit tool written in pure Python 3 (standard library only, zero dependencies). Runs 15 checks in under a minute without sending any data off the machine.",
+        "featureList": [
+          "15 read-only security modules across Windows, Linux, and macOS",
+          "Post-Quantum Cryptography classification (OpenSSH and TLS 1.3 X25519MLKEM768 / sntrup761)",
+          "Local AI, MCP config, SKILL.md, and plaintext .env exposure audit",
+          "Real AppArmor/SELinux unconfined daemon inspection and Windows Defender ASR per-GUID audit",
+          "Deterministic SHA-256 persistence baselines with --diff drift detection and offline JSON Sigma rules",
+          "Static offline HTML report separating Action Required from Visibility with MITRE ATT&CK / D3FEND tags",
+          "21 optional community open-source scanners installed only after [y/N] confirmation"
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Your encrypted connections can be recorded today and broken tomorrow by a quantum computer. Are yours protected?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Vision classifies your OpenSSH client/server and TLS 1.3 targets as CLASSICAL, HYBRID, or HYBRID ENFORCED (X25519MLKEM768 / sntrup761), detects unencrypted ~/.ssh or PEM private keys on disk, checks Windows Schannel / Linux crypto-policies, and inventories Cert:\\LocalMachine\\Root for unexpected MITM Root CAs."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Your local AI tools (Ollama, MCP servers, skills) can open your machine to the network or leave your keys lying around. Do you know which ones?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Vision flags inference ports (11434, 1234, 8188) bound to all interfaces, audits Cursor/Claude/Antigravity/Gemini MCP JSON configs for hardcoded tokens, scans SKILL.md rules for hidden Unicode smuggling or pipe-to-shell RCE, and detects plaintext .env files in repos (never logging secret values) while recommending SOPS + age or dotenvx."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Your antivirus or security module says \"Enabled\". Is it really blocking anything?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A green global switch hides real exposure. On Linux, Vision reads /proc/<pid>/attr/current and ps -eZ to flag nginx, sshd, postgres, or redis running unconfined even when AppArmor/SELinux is on. On Windows, it inspects Defender ASR rules one GUID at a time (Block vs Audit vs missing), Exploit Protection (Get-ProcessMitigation -System), WDAC, auditpol, and SMB/LLMNR/NTLM."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "If a program had slipped into your machine's startup yesterday, would you notice?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Vision computes deterministic SHA-256 baselines across Run keys, services, WMI root\\subscription, crons, authorized_keys, listening/outbound sockets, VPN tunnels, and browser extensions. With --diff, any drift is flagged immediately alongside 24h critical event logs, WFP/EDRSilencer checks, and built-in offline JSON Sigma rules."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23000000'/%3E%3Cpath d='M3 16 Q16 6 29 16 Q16 26 3 16 Z' fill='none' stroke='%23F0F0F0' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23E03616'/%3E%3Cpath d='M16 11.5 L17.3 16 L16 20.5 L14.7 16 Z' fill='%23000000'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -34,6 +125,7 @@
         <a href="#questions" data-i18n="nav.questions">BLIND SPOTS</a>
         <a href="#modules" data-i18n="nav.modules">15 MODULES</a>
         <a href="#tools" data-i18n="nav.tools">21 TOOLS</a>
+        <a href="guides/" data-i18n="nav.guides">GUIDES</a>
       </nav>
 
       <div class="topbar-actions">
@@ -162,7 +254,23 @@
           <button type="button" class="filter-tab" data-filter="hardening" data-i18n="mod.f.hard">OS &amp; HARDENING</button>
           <button type="button" class="filter-tab" data-filter="runtime" data-i18n="mod.f.run">RUNTIME &amp; PERSISTENCE</button>
         </div>
-        <div class="modules reveal" id="module-table"></div>
+        <div class="modules reveal" id="module-table">
+          <div class="mod-row"><span class="mod-idx">01</span><span class="mod-id">network</span><span class="mod-title">Zero-Trust Network &amp; Egress</span><span class="mod-desc">Listening sockets, Block/Allow firewall precedence, outbound shells/C2 ports, VPNs, Wi-Fi/Bluetooth hygiene.</span><span class="mod-os">LNX / WIN / MAC</span></div>
+          <div class="mod-row"><span class="mod-idx">02</span><span class="mod-id">crypto</span><span class="mod-title">PQC, TLS, SSH &amp; Root CAs</span><span class="mod-desc">OpenSSH/TLS 1.3 ML-KEM classification, unencrypted SSH/PEM keys, Schannel/crypto-policies, GPG, Windows Root CAs.</span><span class="mod-os">LNX / WIN / MAC</span></div>
+          <div class="mod-row"><span class="mod-idx">03</span><span class="mod-id">ai</span><span class="mod-title">Local AI, MCP &amp; Agent Skills</span><span class="mod-desc">Exposed inference ports (Ollama, LM Studio, ComfyUI), MCP env secrets, poisoned SKILL.md rules, optional external scanners.</span><span class="mod-os">LNX / WIN / MAC</span></div>
+          <div class="mod-row"><span class="mod-idx">04</span><span class="mod-id">appsec</span><span class="mod-title">Plaintext .env, SCA, Secrets &amp; SAST</span><span class="mod-desc">Native plaintext .env audit (vs SOPS/dotenvx, 0600, Git tracking), plus opt-in OSV-Scanner, Trivy, Gitleaks, Hadolint, Semgrep.</span><span class="mod-os">LNX / WIN / MAC</span></div>
+          <div class="mod-row"><span class="mod-idx">05</span><span class="mod-id">hardening</span><span class="mod-title">OS, Boot &amp; Real MAC Depth</span><span class="mod-desc">Secure Boot, TPM, BitLocker/LUKS/FileVault, unconfined AppArmor/SELinux daemons, ASR per-rule, Exploit Protection, Posture DLP.</span><span class="mod-os">LNX / WIN / MAC</span></div>
+          <div class="mod-row"><span class="mod-idx">06</span><span class="mod-id">persistence</span><span class="mod-title">Startup, WMI &amp; Privilege Drift</span><span class="mod-desc">Authenticode/codesign checks, Run keys, unquoted services, WMI root\subscription, ld.so.preload, crons, opt-in autorunsc.</span><span class="mod-os">LNX / WIN / MAC</span></div>
+          <div class="mod-row"><span class="mod-idx">07</span><span class="mod-id">runtime</span><span class="mod-title">24h Events, Sigma &amp; Sysmon</span><span class="mod-desc">24h critical logs, WFP/EDRSilencer detection, reverse-shell cmdlines, offline JSON Sigma rules, passive Sysmon, rkhunter/chkrootkit.</span><span class="mod-os">LNX / WIN / MAC</span></div>
+          <div class="mod-row"><span class="mod-idx">08</span><span class="mod-id">cve</span><span class="mod-title">CVEs, CISA KEV &amp; CERT-FR</span><span class="mod-desc">Trivy container &amp; rootfs CVE scans with exact Compose/project targets plus opt-in CISA KEV &amp; ANSSI CERT-FR correlation.</span><span class="mod-os">LNX / WIN / MAC</span></div>
+          <div class="mod-row"><span class="mod-idx">09</span><span class="mod-id">containers</span><span class="mod-title">Docker Exposure &amp; Bench</span><span class="mod-desc">Detects 0.0.0.0 UFW bypasses, --privileged containers, docker.sock mounts, dangerous CapAdd, unconfined seccomp, and root users.</span><span class="mod-os">LNX / WIN / MAC</span></div>
+          <div class="mod-row"><span class="mod-idx">10</span><span class="mod-id">browsers</span><span class="mod-title">Extensions, Forced Policies &amp; Proxies</span><span class="mod-desc">SHA-256 browser extension baselines, high-risk permissions, forced GPO/plist policies, active PAC proxies, offline blocklists.</span><span class="mod-os">LNX / WIN / MAC</span></div>
+          <div class="mod-row"><span class="mod-idx">11</span><span class="mod-id">updates</span><span class="mod-title">OS, Firmware (LVFS) &amp; Reboots</span><span class="mod-desc">Pending apt/dnf/apk/pacman security patches, fwupdmgr UEFI/TPM firmware, HotFix/winget, macOS updates, and pending reboots.</span><span class="mod-os">LNX / WIN / MAC</span></div>
+          <div class="mod-row"><span class="mod-idx">12</span><span class="mod-id">backups</span><span class="mod-title">Local Dirs, Restic &amp; BorgBackup</span><span class="mod-desc">Newest non-empty file checks plus read-only snapshot freshness across local Restic and BorgBackup repositories.</span><span class="mod-os">LNX / WIN / MAC</span></div>
+          <div class="mod-row"><span class="mod-idx">13</span><span class="mod-id">databases</span><span class="mod-title">Local DBs, EOL &amp; Exposure</span><span class="mod-desc">Credential-free inventory of Postgres, MySQL/MariaDB, Redis, MongoDB, SQL Server (EOL versions, 0.0.0.0 bindings, weak configs).</span><span class="mod-os">LNX / WIN / MAC</span></div>
+          <div class="mod-row"><span class="mod-idx">14</span><span class="mod-id">system</span><span class="mod-title">OS Lifecycle, Disks &amp; NTP</span><span class="mod-desc">End-of-Life OS &amp; Python checks, volume saturation warnings, and NTP clock synchronization.</span><span class="mod-os">LNX / WIN / MAC</span></div>
+          <div class="mod-row"><span class="mod-idx">15</span><span class="mod-id">storage</span><span class="mod-title">RAM, Inodes, OOM &amp; SMART/RAID</span><span class="mod-desc">Memory pressure, root inodes, 24h kernel OOM Killer events, mdadm/ZFS array health, and physical SMART disk checks.</span><span class="mod-os">LNX / WIN / MAC</span></div>
+        </div>
       </div>
     </section>
 
@@ -181,8 +289,48 @@
           <button type="button" class="filter-tab tool-tab" data-platform="l">LINUX</button>
           <button type="button" class="filter-tab tool-tab" data-platform="m">MACOS</button>
         </div>
-        <div class="modules reveal" id="tool-table"></div>
-        <div class="tool-notes reveal" id="tool-notes"></div>
+        <div class="modules reveal" id="tool-table">
+          <div class="mod-row"><span class="mod-idx">01</span><span class="mod-id">cve</span><span class="mod-title"><a href="https://github.com/aquasecurity/trivy" target="_blank" rel="noopener noreferrer">Trivy</a></span><span class="mod-desc">CVE and misconfiguration scanning</span><span class="mod-os">LNX / WIN / MAC</span></div>
+          <div class="mod-row"><span class="mod-idx">02</span><span class="mod-id">hardening</span><span class="mod-title"><a href="https://github.com/CISOfy/lynis" target="_blank" rel="noopener noreferrer">Lynis</a></span><span class="mod-desc">System hardening audit (off by default)</span><span class="mod-os">LNX / MAC</span></div>
+          <div class="mod-row"><span class="mod-idx">03</span><span class="mod-id">appsec</span><span class="mod-title"><a href="https://github.com/gitleaks/gitleaks" target="_blank" rel="noopener noreferrer">Gitleaks</a></span><span class="mod-desc">Secrets committed to git repositories</span><span class="mod-os">LNX / WIN / MAC</span></div>
+          <div class="mod-row"><span class="mod-idx">04</span><span class="mod-id">appsec</span><span class="mod-title"><a href="https://github.com/google/osv-scanner" target="_blank" rel="noopener noreferrer">OSV-Scanner</a></span><span class="mod-desc">Vulnerable dependencies</span><span class="mod-os">LNX / WIN / MAC</span></div>
+          <div class="mod-row"><span class="mod-idx">05</span><span class="mod-id">appsec</span><span class="mod-title"><a href="https://github.com/semgrep/semgrep" target="_blank" rel="noopener noreferrer">Semgrep</a></span><span class="mod-desc">Static code analysis</span><span class="mod-os">LNX / WIN / MAC</span></div>
+          <div class="mod-row"><span class="mod-idx">06</span><span class="mod-id">appsec</span><span class="mod-title"><a href="https://github.com/hadolint/hadolint" target="_blank" rel="noopener noreferrer">Hadolint</a></span><span class="mod-desc">Dockerfile checks</span><span class="mod-os">LNX / WIN / MAC</span></div>
+          <div class="mod-row"><span class="mod-idx">07</span><span class="mod-id">crypto</span><span class="mod-title"><a href="https://github.com/jtesta/ssh-audit" target="_blank" rel="noopener noreferrer">ssh-audit</a></span><span class="mod-desc">SSH algorithms</span><span class="mod-os">LNX / WIN / MAC</span></div>
+          <div class="mod-row"><span class="mod-idx">08</span><span class="mod-id">storage</span><span class="mod-title"><a href="https://github.com/smartmontools/smartmontools" target="_blank" rel="noopener noreferrer">smartmontools</a></span><span class="mod-desc">Disk health (SMART)</span><span class="mod-os">LNX / WIN / MAC</span></div>
+          <div class="mod-row"><span class="mod-idx">09</span><span class="mod-id">runtime</span><span class="mod-title"><a href="https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon" target="_blank" rel="noopener noreferrer">Sysmon</a></span><span class="mod-desc">Process telemetry</span><span class="mod-os">LNX / WIN</span></div>
+          <div class="mod-row"><span class="mod-idx">10</span><span class="mod-id">hardening</span><span class="mod-title"><a href="https://github.com/scipag/HardeningKitty" target="_blank" rel="noopener noreferrer">HardeningKitty</a></span><span class="mod-desc">Windows hardening (CIS / Microsoft)</span><span class="mod-os">WIN</span></div>
+          <div class="mod-row"><span class="mod-idx">11</span><span class="mod-id">hardening</span><span class="mod-title"><a href="https://github.com/OpenSCAP/openscap" target="_blank" rel="noopener noreferrer">OpenSCAP</a></span><span class="mod-desc">SCAP compliance</span><span class="mod-os">LNX</span></div>
+          <div class="mod-row"><span class="mod-idx">12</span><span class="mod-id">persistence</span><span class="mod-title"><a href="https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns" target="_blank" rel="noopener noreferrer">Autoruns</a></span><span class="mod-desc">Programs launched at startup</span><span class="mod-os">WIN</span></div>
+          <div class="mod-row"><span class="mod-idx">13</span><span class="mod-id">ai</span><span class="mod-title"><a href="https://github.com/NVIDIA/skillspector" target="_blank" rel="noopener noreferrer">SkillSpector</a></span><span class="mod-desc">AI agent skills review</span><span class="mod-os">LNX / WIN / MAC</span></div>
+          <div class="mod-row"><span class="mod-idx">14</span><span class="mod-id">ai</span><span class="mod-title"><a href="https://github.com/snyk/agent-scan" target="_blank" rel="noopener noreferrer">Snyk Agent Scan</a></span><span class="mod-desc">MCP and AI agent configs</span><span class="mod-os">LNX / WIN / MAC</span></div>
+          <div class="mod-row"><span class="mod-idx">15</span><span class="mod-id">containers</span><span class="mod-title"><a href="https://github.com/docker/cli" target="_blank" rel="noopener noreferrer">Docker</a></span><span class="mod-desc">Exposed containers</span><span class="mod-os">LNX / WIN / MAC</span></div>
+          <div class="mod-row"><span class="mod-idx">16</span><span class="mod-id">backups</span><span class="mod-title"><a href="https://github.com/restic/restic" target="_blank" rel="noopener noreferrer">Restic</a></span><span class="mod-desc">Backups</span><span class="mod-os">LNX / WIN / MAC</span></div>
+          <div class="mod-row"><span class="mod-idx">17</span><span class="mod-id">backups</span><span class="mod-title"><a href="https://github.com/borgbackup/borg" target="_blank" rel="noopener noreferrer">BorgBackup</a></span><span class="mod-desc">Backups</span><span class="mod-os">LNX / MAC</span></div>
+          <div class="mod-row"><span class="mod-idx">18</span><span class="mod-id">hardening</span><span class="mod-title"><a href="https://github.com/netwrix/pingcastle" target="_blank" rel="noopener noreferrer">PingCastle</a></span><span class="mod-desc">Active Directory audit</span><span class="mod-os">WIN</span></div>
+          <div class="mod-row"><span class="mod-idx">19</span><span class="mod-id">runtime</span><span class="mod-title"><a href="https://rkhunter.sourceforge.net/" target="_blank" rel="noopener noreferrer">rkhunter</a></span><span class="mod-desc">Rootkit detection</span><span class="mod-os">LNX</span></div>
+          <div class="mod-row"><span class="mod-idx">20</span><span class="mod-id">runtime</span><span class="mod-title"><a href="https://www.chkrootkit.org/" target="_blank" rel="noopener noreferrer">chkrootkit</a></span><span class="mod-desc">Rootkit detection</span><span class="mod-os">LNX</span></div>
+          <div class="mod-row"><span class="mod-idx">21</span><span class="mod-id">hardening</span><span class="mod-title"><a href="https://github.com/freeipa/freeipa-healthcheck" target="_blank" rel="noopener noreferrer">FreeIPA / Samba AD</a></span><span class="mod-desc">Active Directory audit on Linux</span><span class="mod-os">LNX</span></div>
+        </div>
+        <div class="tool-notes reveal" id="tool-notes">
+          <div class="tool-note">
+            <span class="tool-note-label">ALSO CHECKED IF PRESENT</span>
+            <div class="tool-note-body">
+              <p><span class="tool-note-tag">ALL THREE</span>ClamAV, CrowdSec, Tailscale, WireGuard</p>
+              <p><span class="tool-note-tag">WINDOWS</span>winget</p>
+              <p><span class="tool-note-tag">LINUX</span>Fail2ban, fwupd</p>
+            </div>
+          </div>
+          <div class="tool-note">
+            <span class="tool-note-label">NATIVE COMMANDS, NOTHING TO INSTALL</span>
+            <div class="tool-note-body">
+              <p><span class="tool-note-tag">WINDOWS</span>PowerShell, netsh, netstat, ipconfig, net, sc, schtasks, tasklist, auditpol, bcdedit, manage-bde, dsregcmd, w32tm, rasdial</p>
+              <p><span class="tool-note-tag">LINUX</span>systemctl, journalctl, ss, ip, nft, ufw, firewall-cmd, sysctl, lsblk, dmesg, mokutil, aa-status, getenforce, getsebool, semanage, apt-get, dnf, pacman, apk, needs-restarting, timedatectl, chronyc, nmcli, realm, crontab, zpool</p>
+              <p><span class="tool-note-tag">MACOS</span>launchctl, softwareupdate, spctl, csrutil, fdesetup, defaults, dscl, diskutil, scutil, sw_vers, vm_stat, ifconfig, brew</p>
+              <p><span class="tool-note-tag">ALL THREE</span>openssl, ssh, sshd, git, gpg, lsof, ps</p>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -203,6 +351,7 @@
     <div class="container footer">
         <span class="footer-brand" data-i18n="footer.left">VISION v0.5.0 / MIT LICENSE / DILEZO &amp; OZELID</span>
         <nav class="footer-links" aria-label="Documentation links">
+          <a href="guides/" data-i18n="footer.guides">Guides &amp; comparisons</a>
           <a href="https://github.com/dilezo/vision" target="_blank" rel="noopener noreferrer">GitHub</a>
           <a href="https://github.com/dilezo/vision/blob/main/docs/COMMANDS_REFERENCE.md" target="_blank" rel="noopener noreferrer" data-i18n="footer.cmds">Commands reference</a>
           <a href="https://github.com/dilezo/vision/blob/main/docs/SMB_AUDIT_GUIDE.md" target="_blank" rel="noopener noreferrer" data-i18n="footer.smb">SME audit guide</a>

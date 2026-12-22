@@ -1,0 +1,124 @@
+# Vision — Complete Technical Reference (v0.5.0)
+
+> Authors: Dilezo & Ozelid
+> License: MIT License
+> Source code: https://github.com/dilezo/vision
+> Official site: https://dilezo.github.io/vision-site/
+> Runtime: Pure Python 3 (standard library only, zero external runtime dependencies)
+> Mode: Read-only, local, offline (no data ever leaves the machine)
+> Supported OS: Windows, Linux, macOS
+> Typical execution: Under a minute (15s live demo GIF available on the site)
+
+## 1. Purpose & Positioning
+
+Vision is a free, open-source local security posture check designed to expose blind spots that green antivirus icons or basic socket listings miss. It outputs a static offline HTML report separating two lists:
+1. **Action Required**: actionable alerts paired with exact remediation commands.
+2. **Visibility**: continuous deterministic SHA-256 baselines and MITRE ATT&CK / D3FEND tags.
+
+Vision includes a 9-domain audit guide for teams (`docs/SMB_AUDIT_GUIDE.md`).
+
+## 2. Exact CLI Commands
+
+### Quickstart
+- Windows (PowerShell):
+  ```powershell
+  git clone https://github.com/dilezo/vision.git; cd vision; .\launch.ps1
+  ```
+- Linux / macOS (shell):
+  ```sh
+  git clone https://github.com/dilezo/vision.git && cd vision && sh launch.sh
+  ```
+
+`launch.ps1` / `launch.sh` checks if Python 3 is installed (offers to install it via `winget`, `apt`, `dnf`, `pacman`, or `brew`), asks `[y/N]` before installing any optional open-source scanner, runs all 15 read-only checks, and opens the static HTML report.
+
+### Manual CLI Flags (Admins & CI)
+- `python vision.py --format all --diff` — Non-interactive CLI + JSON + HTML output with SHA-256 drift diff against previous baseline.
+- `python vision.py --check <module> --info` — Audit a single module (for example `crypto`, `network`, `hardening`, `ai`, `appsec`, `containers`, `databases`).
+- `python vision.py --tools` — Inspect installed vs missing optional scanners on the current OS.
+- `python vision.py --install-missing` — Trigger the interactive `[y/N]` installer standalone.
+
+## 3. Four Primary Blind Spots
+
+1. **Post-Quantum Cryptography (PQC) & TLS/SSH**: Classifies OpenSSH client/server and TLS 1.3 targets as `CLASSICAL`, `HYBRID`, or `HYBRID ENFORCED` (`X25519MLKEM768` / `sntrup761`). Detects unencrypted `~/.ssh` or PEM private keys on disk, checks Windows Schannel / Linux `crypto-policies`, and inventories `Cert:\LocalMachine\Root` for unexpected MITM Root CAs.
+2. **Local AI, MCP & Plaintext Secrets**: Flags inference ports (`11434` Ollama, `1234` LM Studio, `8188` ComfyUI) bound to all interfaces (`0.0.0.0`). Audits Cursor, Claude, Antigravity, and Gemini MCP JSON configs for hardcoded tokens. Scans `SKILL.md` rules for hidden Unicode smuggling or pipe-to-shell RCE (`curl | sh`). Detects plaintext `.env` files in repos (never logging secret values) and recommends `SOPS + age` or `dotenvx`.
+3. **Real MAC / EDR / Hardening Depth**: On Linux, reads `/proc/<pid>/attr/current` and `ps -eZ` to flag `nginx`, `sshd`, `postgres`, or `redis` running `unconfined` even when AppArmor or SELinux reports enabled. On Windows, inspects Defender ASR rules one GUID at a time (Block vs Audit vs missing), Exploit Protection (`Get-ProcessMitigation -System`), WDAC, `auditpol`, and SMB/LLMNR/NTLM.
+4. **Persistence & Runtime Drift**: Computes deterministic SHA-256 baselines across Run keys, services, WMI `root\subscription`, crons, `authorized_keys`, listening/outbound sockets, VPN tunnels, and browser extensions. With `--diff`, flags any drift alongside 24h critical event logs, WFP/EDRSilencer checks, and built-in offline JSON Sigma rules.
+
+## 4. All 15 Read-Only Modules (LNX / WIN / MAC)
+
+1. `network` — **Zero-Trust Network & Egress**: Listening sockets, Block/Allow firewall precedence, outbound shells/C2 ports, VPNs, Wi-Fi/Bluetooth hygiene.
+2. `crypto` — **PQC, TLS, SSH & Root CAs**: OpenSSH/TLS 1.3 ML-KEM classification, unencrypted SSH/PEM keys, Schannel/crypto-policies, GPG, Windows Root CAs.
+3. `ai` — **Local AI, MCP & Agent Skills**: Exposed inference ports (Ollama, LM Studio, ComfyUI), MCP env secrets, poisoned `SKILL.md` rules, optional external scanners.
+4. `appsec` — **Plaintext .env, SCA, Secrets & SAST**: Native plaintext `.env` audit (vs SOPS/dotenvx, `0600`, Git tracking), plus opt-in OSV-Scanner, Trivy, Gitleaks, Hadolint, Semgrep.
+5. `hardening` — **OS, Boot & Real MAC Depth**: Secure Boot, TPM, BitLocker/LUKS/FileVault, unconfined AppArmor/SELinux daemons, ASR per-rule, Exploit Protection, DLP posture.
+6. `persistence` — **Startup, WMI & Privilege Drift**: Authenticode/codesign checks, Run keys, unquoted services, WMI `root\subscription`, `ld.so.preload`, crons, opt-in `autorunsc`.
+7. `runtime` — **24h Events, Sigma & Sysmon**: 24h critical logs, WFP/EDRSilencer detection, reverse-shell cmdlines, offline JSON Sigma rules, passive Sysmon, rkhunter/chkrootkit.
+8. `cve` — **CVEs, CISA KEV & CERT-FR**: Trivy container & rootfs CVE scans with exact Compose/project targets plus opt-in CISA KEV & ANSSI CERT-FR correlation.
+9. `containers` — **Docker Exposure & Bench**: Detects `0.0.0.0` UFW bypasses, `--privileged` containers, `docker.sock` mounts, dangerous `CapAdd`, unconfined seccomp, and root users.
+10. `browsers` — **Extensions, Forced Policies & Proxies**: SHA-256 browser extension baselines, high-risk permissions, forced GPO/plist policies, active PAC proxies, offline blocklists.
+11. `updates` — **OS, Firmware (LVFS) & Reboots**: Pending `apt`/`dnf`/`apk`/`pacman` security patches, `fwupdmgr` UEFI/TPM firmware, HotFix/`winget`, macOS updates, and pending reboots.
+12. `backups` — **Local Dirs, Restic & BorgBackup**: Newest non-empty file checks plus read-only snapshot freshness across local Restic and BorgBackup repositories.
+13. `databases` — **Local DBs, EOL & Exposure**: Credential-free inventory of Postgres, MySQL/MariaDB, Redis, MongoDB, SQL Server (EOL versions, `0.0.0.0` bindings, weak configs).
+14. `system` — **OS Lifecycle, Disks & NTP**: End-of-Life OS & Python checks, volume saturation warnings, and NTP clock synchronization.
+15. `storage` — **RAM, Inodes, OOM & SMART/RAID**: Memory pressure, root inodes, 24h kernel OOM Killer events, `mdadm`/ZFS array health, and physical SMART disk checks.
+
+## 5. 21 Optional Open-Source Tools (`vision_core/installer.py`)
+
+Installed only after explicit user confirmation (`[y/N]`):
+
+- Trivy (`cve`, WIN/LNX/MAC): CVE and misconfiguration scanning — https://github.com/aquasecurity/trivy
+- Lynis (`hardening`, LNX/MAC): System hardening audit (off by default) — https://github.com/CISOfy/lynis
+- Gitleaks (`appsec`, WIN/LNX/MAC): Secrets committed to git repositories — https://github.com/gitleaks/gitleaks
+- OSV-Scanner (`appsec`, WIN/LNX/MAC): Vulnerable dependencies — https://github.com/google/osv-scanner
+- Semgrep (`appsec`, WIN/LNX/MAC): Static code analysis — https://github.com/semgrep/semgrep
+- Hadolint (`appsec`, WIN/LNX/MAC): Dockerfile checks — https://github.com/hadolint/hadolint
+- ssh-audit (`crypto`, WIN/LNX/MAC): SSH algorithms — https://github.com/jtesta/ssh-audit
+- smartmontools (`storage`, WIN/LNX/MAC): Disk health (SMART) — https://github.com/smartmontools/smartmontools
+- Sysmon (`runtime`, WIN/LNX): Process telemetry — https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon
+- HardeningKitty (`hardening`, WIN): Windows hardening (CIS / Microsoft) — https://github.com/scipag/HardeningKitty
+- OpenSCAP (`hardening`, LNX): SCAP compliance — https://github.com/OpenSCAP/openscap
+- Autoruns (`persistence`, WIN): Programs launched at startup — https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns
+- SkillSpector (`ai`, WIN/LNX/MAC): AI agent skills review — https://github.com/NVIDIA/skillspector
+- Snyk Agent Scan (`ai`, WIN/LNX/MAC): MCP and AI agent configs — https://github.com/snyk/agent-scan
+- Docker (`containers`, WIN/LNX/MAC): Exposed containers — https://github.com/docker/cli
+- Restic (`backups`, WIN/LNX/MAC): Backups — https://github.com/restic/restic
+- BorgBackup (`backups`, LNX/MAC): Backups — https://github.com/borgbackup/borg
+- PingCastle (`hardening`, WIN): Active Directory audit — https://github.com/netwrix/pingcastle
+- rkhunter (`runtime`, LNX): Rootkit detection — https://rkhunter.sourceforge.net/
+- chkrootkit (`runtime`, LNX): Rootkit detection — https://www.chkrootkit.org/
+- FreeIPA / Samba AD (`hardening`, LNX): Active Directory audit on Linux — https://github.com/freeipa/freeipa-healthcheck
+
+### 7 Third-Party Tools Checked When Present (Never Installed)
+- Windows / Linux / macOS: ClamAV, CrowdSec, Tailscale, WireGuard
+- Linux only: Fail2ban, fwupd
+- Windows only: winget
+
+### Native OS Commands Used (Nothing to Install)
+- Common (all three): `openssl`, `ssh`, `sshd`, `git`, `gpg`, `lsof`, `ps`
+- Windows: `PowerShell`, `netsh`, `netstat`, `ipconfig`, `net`, `sc`, `schtasks`, `tasklist`, `auditpol`, `bcdedit`, `manage-bde`, `dsregcmd`, `w32tm`, `rasdial`
+- Linux: `systemctl`, `journalctl`, `ss`, `ip`, `nft`, `ufw`, `firewall-cmd`, `sysctl`, `lsblk`, `dmesg`, `mokutil`, `aa-status`, `getenforce`, `getsebool`, `semanage`, `apt-get`, `dnf`, `pacman`, `apk`, `needs-restarting`, `timedatectl`, `chronyc`, `nmcli`, `realm`, `crontab`, `zpool`
+- macOS: `launchctl`, `softwareupdate`, `spctl`, `csrutil`, `fdesetup`, `defaults`, `dscl`, `diskutil`, `scutil`, `sw_vers`, `vm_stat`, `ifconfig`, `brew`
+
+## 6. Honest Comparison: Vision vs `nmap` vs `Lynis` vs `ss`
+
+- **`ss`**: Fast native Linux utility for listing sockets in real time. Does not audit firewall precedence, Docker `0.0.0.0` UFW bypasses, PQC/TLS/SSH configs, AI/MCP exposure, MAC enforcement depth, or persistence drift.
+- **`nmap`**: Reference tool for active external/perimeter network discovery and port scanning. Vision does not replace `nmap` for external scans; Vision focuses on read-only local host posture, OS hardening, secrets, and configuration drift across Windows, Linux, and macOS.
+- **`Lynis`**: Mature system hardening and compliance auditor for Linux/macOS (not Windows). Vision runs on Windows, Linux, and macOS, adds PQC ML-KEM classification, local AI/MCP/`.env` auditing, real unconfined AppArmor/SELinux process inspection, SHA-256 baseline `--diff`, and can invoke Lynis as an optional opt-in scanner on Linux/macOS (off by default).
+- **`Vision`**: Single-command, zero-dependency local posture audit in under a minute across Windows, Linux, and macOS, producing an offline HTML report with exact remediation commands and SHA-256 baseline drift tracking.
+
+## 7. Referenced Standards & Authorities
+
+- **ANSSI / CERT-FR**: Good hygiene practices, secure administration, and active vulnerability advisories (correlated opt-in via the `cve` module).
+- **CIS Benchmarks**: Linux & Windows hardening baselines (aligned with optional HardeningKitty and system hardening checks).
+- **OWASP**: Secrets management (`.env` vs `SOPS + age` / `dotenvx`) and LLM/agent security (MCP JSON configs, `SKILL.md` scanning).
+- **MITRE ATT&CK / D3FEND**: Mapped directly inside Vision's static HTML report.
+- **CISA KEV**: Known Exploited Vulnerabilities correlation (opt-in via the `cve` module).
+- **NIST FIPS 203 (ML-KEM)**: Post-quantum hybrid key exchange classification (`X25519MLKEM768` / `sntrup761`).
+
+## 8. Dedicated Guides on vision-site
+
+- https://dilezo.github.io/vision-site/guides/
+- https://dilezo.github.io/vision-site/guides/ports-exposes-linux/
+- https://dilezo.github.io/vision-site/guides/checklist-securite-serveur/
+- https://dilezo.github.io/vision-site/guides/securite-outils-ia-mcp/
+- https://dilezo.github.io/vision-site/guides/vision-vs-nmap-lynis-ss/

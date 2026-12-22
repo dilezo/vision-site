@@ -1,0 +1,40 @@
+# Vision — Local Security Posture Audit CLI (v0.5.0)
+
+> Vision is a free, open-source (MIT License), read-only local security posture audit tool for Windows, Linux, and macOS. Built with pure Python 3 (standard library only, zero dependencies), it runs 15 checks in under a minute without sending any data off the machine, and generates an offline HTML report with exact remediation commands and SHA-256 baseline drift tracking.
+
+## Quickstart
+
+- Windows (PowerShell): `git clone https://github.com/dilezo/vision.git; cd vision; .\launch.ps1`
+- Linux / macOS (shell): `git clone https://github.com/dilezo/vision.git && cd vision && sh launch.sh`
+- Full non-interactive audit with drift diff: `python vision.py --format all --diff`
+- Single-module audit: `python vision.py --check <module> --info` (e.g. `crypto`, `network`, `hardening`, `ai`, `appsec`, `containers`, `databases`)
+- Inspect optional scanners: `python vision.py --tools`
+- Interactive opt-in installer: `python vision.py --install-missing`
+
+## Core Capabilities
+
+- 15 read-only modules across Linux, Windows, and macOS: `network`, `crypto`, `ai`, `appsec`, `hardening`, `persistence`, `runtime`, `cve`, `containers`, `browsers`, `updates`, `backups`, `databases`, `system`, `storage`.
+- 4 major blind spots covered: Post-Quantum Cryptography (OpenSSH / TLS 1.3 `X25519MLKEM768` / `sntrup761`), local AI / MCP / `SKILL.md` / plaintext `.env` exposure, real MAC/EDR enforcement depth (AppArmor/SELinux unconfined daemons, Windows Defender ASR per GUID, Exploit Protection, WDAC), and deterministic SHA-256 persistence baselines with `--diff` and offline JSON Sigma rules.
+- 21 optional community-proven open-source tools (installed only after `[y/N]` confirmation): Trivy, Lynis (off by default), Gitleaks, OSV-Scanner, Semgrep, Hadolint, ssh-audit, smartmontools, Sysmon, HardeningKitty, OpenSCAP, Autoruns, SkillSpector, Snyk Agent Scan, Docker, Restic, BorgBackup, PingCastle, rkhunter, chkrootkit, FreeIPA / Samba AD.
+- 7 third-party security tools checked when already present (never installed): ClamAV, CrowdSec, Tailscale, WireGuard, Fail2ban, fwupd, winget.
+- Output: static offline HTML report separating Action Required (with exact remediation commands) from Visibility (SHA-256 baselines, MITRE ATT&CK / D3FEND tags).
+
+## Dedicated Guides & Comparisons (FR)
+
+- [Guides techniques & comparatifs Vision](https://dilezo.github.io/vision-site/guides/): Index des guides pratiques d'audit serveur et poste de travail.
+- [Comment détecter les ports exposés sur un serveur Linux en 2 minutes](https://dilezo.github.io/vision-site/guides/ports-exposes-linux/): Sockets TCP/UDP, contournements UFW par Docker (`0.0.0.0`), ports d'inférence IA et bases de données, détection de dérive via `--diff`.
+- [Checklist de sécurité serveur avant mise en production (Linux & Windows)](https://dilezo.github.io/vision-site/guides/checklist-securite-serveur/): 9 contrôles vérifiables en lecture seule avant déploiement (réseau, PQC/TLS/SSH, MAC/ASR, `.env`, CVE/KEV/CERT-FR, IA/MCP, BDD, persistance, sauvegardes).
+- [Vérifier la sécurité de ses outils de dev et agents IA locaux (Ollama, MCP, SKILL.md, .env)](https://dilezo.github.io/vision-site/guides/securite-outils-ia-mcp/): Audit des ports `11434`/`1234`/`8188`, tokens MCP, `SKILL.md` piégés et fichiers `.env` sans logger les secrets.
+- [Vision vs nmap, Lynis et ss : comparatif technique honnête](https://dilezo.github.io/vision-site/guides/vision-vs-nmap-lynis-ss/): Différences de périmètre, OS supportés, dépendances et complémentarité concrète entre les 4 outils.
+
+## Official Documentation & Source
+
+- [Vision Website](https://dilezo.github.io/vision-site/)
+- [Vision GitHub Repository](https://github.com/dilezo/vision)
+- [Commands Reference](https://github.com/dilezo/vision/blob/main/docs/COMMANDS_REFERENCE.md)
+- [SME / 9-Domain Audit Guide](https://github.com/dilezo/vision/blob/main/docs/SMB_AUDIT_GUIDE.md)
+- [Security Landscape & MITRE Mapping](https://github.com/dilezo/vision/blob/main/docs/SECURITY_LANDSCAPE.md)
+
+## Full Reference
+
+- [llms-full.txt](https://dilezo.github.io/vision-site/llms-full.txt): Complete plain-Markdown technical reference covering all CLI flags, all 15 modules, all 21 optional tools, native OS commands, honest comparison vs `nmap` / `Lynis` / `ss`, and aligned security standards.
